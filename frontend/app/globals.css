@@ -1,4 +1,6 @@
 :root {
+  /* Height of the sticky site header (components/Header.module.scss). */
+  --site-header-height: 84px;
   --brand-white: #ffffff;
   --brand-light-gray: #e2e2e2;
   --brand-black: #000000;
@@ -186,4 +188,12 @@ a[x-apple-data-detectors] {
 /* Sections that search results link to (lib/search/anchor.ts) stop below the sticky header. */
 [data-section-anchor] {
   scroll-margin-top: 84px;
+}
+
+/* A sticky Campaign Banner sits under the header from 768px up and reports its
+   height here, so anchor links stop below both. Phones: the banner isn't sticky. */
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: var(--campaign-banner-height, 0px);
+  }
 }

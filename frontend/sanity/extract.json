@@ -2503,6 +2503,30 @@
             "name": "internalOrExternalLink"
           },
           "optional": true
+        },
+        "color": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "yellow"
+              },
+              {
+                "type": "string",
+                "value": "fuchsia"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "sticky": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
         }
       }
     }

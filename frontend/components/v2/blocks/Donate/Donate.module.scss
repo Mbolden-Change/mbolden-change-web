@@ -31,56 +31,6 @@ $phone: 767px;
   @include reveal.section-title;
 }
 
-// Campaign banner
-.banner {
-  background: var(--brand-warm-yellow);
-  border-bottom: 2px solid var(--brand-black);
-  color: var(--brand-black);
-}
-
-.bannerInner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  min-height: 3.5rem;
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem;
-}
-
-.bannerText {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.bannerLead {
-  font-family: var(--font-headline);
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-// Regular-weight body type in a darker teal than --brand-aqua-teal, which is
-// too light to read on the yellow (2.6:1); #00687c is 4.6:1. Underlined on
-// hover and focus.
-$banner-link-teal: #00687c;
-
-.bannerLink {
-  font-family: var(--font-body);
-  font-weight: 400;
-  color: $banner-link-teal;
-  text-decoration: none;
-  text-underline-offset: 3px;
-
-  &:hover,
-  &:focus-visible {
-    color: $banner-link-teal;
-    text-decoration: underline;
-  }
-}
-
 // Hero
 .hero {
   padding: 4.5rem 0 6rem;
