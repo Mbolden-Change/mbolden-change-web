@@ -2,10 +2,15 @@ import classNames from 'classnames'
 import type {CampaignBanner as CampaignBannerType} from '@/sanity/types'
 import {LinkAtom} from '@/components/atoms/Link'
 import {getReferenceWithSlug, isRenderableInternalOrExternalLink, opensInNewTab} from '@/utils/internalOrExternalLink'
-import styles from './Donate.module.scss'
+import StickyBannerOffset from './StickyBannerOffset'
+import styles from './CampaignBanner.module.scss'
 
-/** Yellow campaign strip; nothing shows while it's switched off in Studio. */
-export default function CampaignBanner({enabled, heading, text, link}: CampaignBannerType) {
+/**
+ * Campaign strip for any page; nothing shows while it's switched off in Studio.
+ * Yellow and not sticky unless Studio says otherwise, so banners saved before
+ * those options existed look the same.
+ */
+export default function CampaignBanner({enabled, heading, text, link, color, sticky}: CampaignBannerType) {
   if (!enabled || !(heading?.trim() || text?.trim())) return null
   const showLink = isRenderableInternalOrExternalLink(link)
   // Opens where Studio's “Open in” says; a new tab gets ↗.
@@ -15,7 +20,12 @@ export default function CampaignBanner({enabled, heading, text, link}: CampaignB
   const arrow = label !== link?.title
 
   return (
-    <aside className={styles.banner} aria-label="Campaign">
+    <div
+      role="region"
+      aria-label="Announcement"
+      className={classNames(styles.banner, color === 'fuchsia' && styles.fuchsia, sticky && styles.sticky)}
+    >
+      {sticky && <StickyBannerOffset />}
       <div className={classNames(styles.wrap, styles.bannerInner)}>
         <p className={styles.bannerText}>
           {heading && <strong className={styles.bannerLead}>{heading}</strong>} {text}
@@ -36,6 +46,6 @@ export default function CampaignBanner({enabled, heading, text, link}: CampaignB
           </LinkAtom>
         )}
       </div>
-    </aside>
+    </div>
   )
 }

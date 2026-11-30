@@ -124,7 +124,7 @@ const componentMap: ComponentsMap = {
   ),
 
   campaignBanner: dynamic(
-    () => import('@/components/v2/blocks/Donate/CampaignBanner'),
+    () => import('@/components/v2/blocks/CampaignBanner/CampaignBanner'),
   ),
   donateHero: dynamic(
     () => import('@/components/v2/blocks/Donate/DonateHero'),

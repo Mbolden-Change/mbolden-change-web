@@ -1,0 +1,90 @@
+@use '../../../../styles/reveal';
+
+// Campaign Banner: a strip above the page for a seasonal campaign. Used on the
+// Donate page (yellow) and on any other page through the page builder.
+
+$sticky-from: 768px;
+
+.wrap {
+  @include reveal.wrap;
+}
+
+.banner {
+  background: var(--brand-warm-yellow);
+  border-bottom: 2px solid var(--brand-black);
+  color: var(--brand-black);
+}
+
+.bannerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3.5rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.bannerText {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.bannerLead {
+  font-family: var(--font-headline);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+// Regular-weight body type in a darker teal than --brand-aqua-teal, which is
+// too light to read on the yellow (2.6:1); #00687c is 4.6:1. Underlined on
+// hover and focus.
+$banner-link-teal: #00687c;
+
+.bannerLink {
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: $banner-link-teal;
+  text-decoration: none;
+  text-underline-offset: 3px;
+
+  &:hover,
+  &:focus-visible {
+    color: $banner-link-teal;
+    text-decoration: underline;
+  }
+}
+
+// Fuchsia: white on --brand-fuchsia is 5.6:1. The link is white too, so it is
+// always underlined to tell it from the text.
+.fuchsia {
+  background: var(--brand-fuchsia);
+  color: var(--brand-white);
+
+  .bannerLink,
+  .bannerLink:hover,
+  .bannerLink:focus-visible {
+    color: var(--brand-white);
+    text-decoration: underline;
+  }
+
+  .bannerLink:hover,
+  .bannerLink:focus-visible {
+    text-decoration-thickness: 2px;
+  }
+}
+
+// Sticky: stays under the site header on tablets and computers, one layer
+// below it (the header is z-index 1000) so its menus and the search panel open
+// over the banner. Phones keep it in normal flow at the top of the page.
+@media (min-width: $sticky-from) {
+  .sticky {
+    position: sticky;
+    top: var(--site-header-height, 84px);
+    z-index: 999;
+    width: 100%;
+  }
+}

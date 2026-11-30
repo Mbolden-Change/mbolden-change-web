@@ -378,6 +378,8 @@ export type CampaignBanner = {
   heading?: string;
   text?: string;
   link?: InternalOrExternalLink;
+  color?: "yellow" | "fuchsia";
+  sticky?: boolean;
 };
 
 export type ProcessLoop = {

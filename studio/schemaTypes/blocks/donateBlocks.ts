@@ -28,12 +28,12 @@ const LANES = [
   {title: 'Fuchsia', value: 'fuchsia'},
 ]
 
-/** Yellow strip above the page for a seasonal campaign. Off unless switched on. */
+/** Strip above the page for a seasonal campaign, on any page. Off unless switched on. */
 export const campaignBannerType = defineType({
   name: 'campaignBanner',
   title: 'Campaign Banner',
   type: 'object',
-  description: 'A yellow strip with a line of text and a link, for a campaign such as the holiday appeal. Hidden while switched off.',
+  description: 'A yellow or fuchsia strip with a line of text and a link, for a campaign such as the holiday appeal. Hidden while switched off.',
   fields: [
     defineField({
       name: 'enabled',
@@ -59,6 +59,28 @@ export const campaignBannerType = defineType({
       title: 'Link',
       type: 'internalOrExternalLink',
       description: 'The link text is the link title. A path on this site, such as /what-were-tackling#gateway-fund, opens in the same tab unless “Open in” says New tab.',
+    }),
+    defineField({
+      name: 'color',
+      title: 'Banner color',
+      type: 'string',
+      options: {
+        list: [
+          {title: 'Yellow', value: 'yellow'},
+          {title: 'Fuchsia', value: 'fuchsia'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'yellow',
+      description: 'Yellow has black text. Fuchsia has white text.',
+    }),
+    defineField({
+      name: 'sticky',
+      title: 'Keep on screen while scrolling',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'On tablets and computers the banner stays under the site header as visitors scroll. On phones it stays at the top of the page.',
     }),
   ],
   validation: (Rule) =>
