@@ -6,7 +6,7 @@ import { TRADEOFF_OPTIONS, formatMoney, getCABufferForRound, getEffectiveCutPerc
 import { Eyebrow, Icon, RiseWords, SeverityDots, SimButton, useCountTo } from './ui'
 import styles from './Simulator.module.scss'
 
-// ---- BEGIN VERBATIM reference lines 10454-10489 ----
+// ---- BEGIN VERBATIM reference lines 10513-10548 ----
     const GLOSSARY = {
       "SNAP": "Supplemental Nutrition Assistance Program (food stamps)",
       "TANF": "Temporary Assistance for Needy Families (cash aid)",
@@ -173,7 +173,7 @@ const signedMoney = (n) => (n < 0 ? '−' : '+') + formatMoney(Math.abs(n))
  * captured at confirm time, exactly as the reference build called it.
  */
 export default function PolicyRound({ round, household, currentBenefits, onChoice, onContinue, onGoBack, current, total, live }) {
-  // ---- BEGIN VERBATIM reference lines 10510-10547 ----
+  // ---- BEGIN VERBATIM reference lines 10569-10606 ----
       const [selectedChoices, setSelectedChoices] = useState({});
       const effectiveCutPercent = useMemo(() => getEffectiveCutPercent(round, household), [round, household]);
       const hasPerKeyCut = !!round.perKeyCut;
@@ -278,7 +278,7 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
 
   // Awareness round
   if (round.isAwarenessRound && round.getAwarenessContent) {
-    // ---- BEGIN VERBATIM reference lines 10551-10555 ----
+    // ---- BEGIN VERBATIM reference lines 10610-10614 ----
         const aw = round.getAwarenessContent(household);
         const ex = aw.type === "excluded";
         const tradeoffAreas = (aw.forceTradeoff && aw.tradeoffAreas) ? aw.tradeoffAreas.filter(a => TRADEOFF_OPTIONS[a]) : [];
@@ -331,7 +331,7 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
 
   // Unaffected
   if (!isAffected) {
-    // ---- BEGIN VERBATIM reference lines 10623-10635 ----
+    // ---- BEGIN VERBATIM reference lines 10682-10694 ----
         // For fully undocumented households, "not affected" = "never included" — reframe as exclusion
         const isExclusionFrame = household.fullyUndocumented && !round.isCASpecific;
         const exclusionMessages = {
@@ -380,7 +380,7 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
   }
 
   // Affected
-  // ---- BEGIN VERBATIM reference lines 10674-10675 ----
+  // ---- BEGIN VERBATIM reference lines 10733-10734 ----
       const noTradeoffsNeeded = relevantAreas.length === 0;
       const allSelected = noTradeoffsNeeded || Object.keys(selectedChoices).length >= relevantAreas.length;
   // ---- END VERBATIM ----
@@ -392,7 +392,7 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
   const bufferMessages =
     household.caState && (!caBuffer || caBuffer.level !== 'full')
       ? (() => {
-          // ---- BEGIN VERBATIM reference lines 10704-10728 ----
+          // ---- BEGIN VERBATIM reference lines 10763-10787 ----
             const bufferMessages = [];
             const keys = Array.isArray(round.programKey) ? round.programKey : [round.programKey];
 

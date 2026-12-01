@@ -7,7 +7,7 @@ import CALEITC_TABLE_2025 from './engine/caleitc-table-2025.json';
 // object stands in for it, so the block below runs unchanged.
 const window = { ENGINE_PARAMS, CALEITC_TABLE_2025 };
 
-// ---- BEGIN VERBATIM reference lines 7622-7672 ----
+// ---- BEGIN VERBATIM reference lines 7622-7680 ----
 window.ENGINE = BenefitsEngine.create(window.ENGINE_PARAMS, window.CALEITC_TABLE_2025);
 window.EngineAdapter = (function () {
   var I = window.ENGINE._internals;
@@ -27,6 +27,14 @@ window.EngineAdapter = (function () {
   }
   return {
     fplAnnual: window.ENGINE.fplAnnual,
+    // DHCS rounded monthly MAGI Medi-Cal limits (ACWDL 26-01), the same table
+    // engine.calcMediCal uses. [Dec 2026 audit F-03]
+    medicalLimits: function (size) {
+      var mc = window.ENGINE_PARAMS.medical, n = Math.max(1, size);
+      function at(arr, inc) { return n <= 8 ? arr[n - 1] : arr[7] + (n - 8) * inc; }
+      return { adult138: at(mc.monthlyAdult138, mc.monthlyAdult138Increment),
+               child266: at(mc.monthlyChild266, mc.monthlyChild266Increment) };
+    },
     calfresh: function (a) {
       var h = baseHH(a), d = I.derive(h), r = I.calcCalFresh(h, d);
       var cf = window.ENGINE_PARAMS.calfresh, size = Math.max(1, d.eligibleMembers);

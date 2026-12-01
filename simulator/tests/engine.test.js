@@ -110,6 +110,19 @@ test('zero income AU3 R1 non-exempt grant = MAP $1,196', () => {
   const r = I.calcCalWORKs(h, I.derive(h));
   assert.strictEqual(r.amount, 1196);
 });
+test('child-only AU with no adult in the home uses the exempt MAP (AU2 R1 = $1,058)', () => {
+  // ACL 26-66: exempt MAP, Region 1, AU of 2 = $1,058 (non-exempt is $947). Dec 2026 audit F-06.
+  const h = H({ adults: 0, children: 2, childrenAges: [4, 9] });
+  const r = I.calcCalWORKs(h, I.derive(h));
+  assert.strictEqual(r.detail.status, 'exempt');
+  assert.strictEqual(r.amount, 1058);
+});
+test('mixed-status child-only AU keeps the non-exempt MAP (AU3 R1 = $1,196)', () => {
+  const h = H({ adults: 2, children: 3, childrenAges: [3, 8, 13], immigration: 'mixed' });
+  const r = I.calcCalWORKs(h, I.derive(h));
+  assert.strictEqual(r.detail.status, 'nonExempt');
+  assert.strictEqual(r.amount, 1196);
+});
 test('hand case: $1,000/mo earned -> NNI 200 -> grant 996', () => {
   const h = H({ earnedMonthly: 1000 });
   const r = I.calcCalWORKs(h, I.derive(h));

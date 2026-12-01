@@ -15,8 +15,8 @@ const end = '// ---- END VERBATIM ----';
 const out = path.join(root, 'frontend/lib/simulator');
 
 export const BLOCKS = {
-  'adapter.js': [7622, 7672],
-  'model.js': [7679, 9101],
+  'adapter.js': [7622, 7680],
+  'model.js': [7687, 9160],
 };
 
 function topLevelNames(text) {

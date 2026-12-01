@@ -7267,7 +7267,7 @@ window.CALEITC_TABLE_2025 = {
         ? 'exempt' : 'nonExempt';
       // Note: child-only via parent ineligibility/time-out uses NON-exempt MAP when the
       // parent is in the home and needy; exempt MAP applies to non-needy caretaker cases.
-      const mapLevel = idx(cw.map[region][h.calworksExempt ? 'exempt' : 'nonExempt'], auSize, 0);
+      const mapLevel = idx(cw.map[region][status], auSize, 0);
       detail.auSize = auSize; detail.map = mapLevel; detail.region = region; detail.status = status;
 
       // Countable income (recipient rules): EID $600 then 50%
@@ -7638,6 +7638,14 @@ window.EngineAdapter = (function () {
   }
   return {
     fplAnnual: window.ENGINE.fplAnnual,
+    // DHCS rounded monthly MAGI Medi-Cal limits (ACWDL 26-01), the same table
+    // engine.calcMediCal uses. [Dec 2026 audit F-03]
+    medicalLimits: function (size) {
+      var mc = window.ENGINE_PARAMS.medical, n = Math.max(1, size);
+      function at(arr, inc) { return n <= 8 ? arr[n - 1] : arr[7] + (n - 8) * inc; }
+      return { adult138: at(mc.monthlyAdult138, mc.monthlyAdult138Increment),
+               child266: at(mc.monthlyChild266, mc.monthlyChild266Increment) };
+    },
     calfresh: function (a) {
       var h = baseHH(a), d = I.derive(h), r = I.calcCalFresh(h, d);
       var cf = window.ENGINE_PARAMS.calfresh, size = Math.max(1, d.eligibleMembers);
@@ -8323,7 +8331,11 @@ window.EngineAdapter = (function () {
       let snapBenefit = cfRes.amount;
 
       // Medicaid expansion: income ≤ 138% FPL
-      const medicaidLimit = baseFPL * 1.38 / 12; // Monthly comparison
+      // California compares monthly income with the DHCS rounded monthly chart
+      // (ACWDL 26-01); national mode keeps annual FPL / 12. [Dec 2026 audit F-03]
+      const medicaidLimit = opts.caMonthlyChart
+        ? EngineAdapter.medicalLimits(members).adult138
+        : baseFPL * 1.38 / 12; // Monthly comparison
       const adultMedicaidEligible = !mixedStatus && income <= medicaidLimit;
       // Children's Medicaid: ≤ 138% FPL — US-citizen children qualify regardless of parent immigration status
       const childMedicaidEligible = children > 0 && income <= medicaidLimit;
@@ -8510,8 +8522,10 @@ window.EngineAdapter = (function () {
       // regardless of immigration status. This is HUGE for mixed-status families.
       // Income limit: 138% FPL for adults, 266% FPL for children
       // NOTE: Starting Jan 2026, new enrollment freeze for undocumented adults (but existing enrollees keep coverage)
-      const medicalAdultLimit = baseFPL * 1.38 / 12;
-      const medicalChildLimit = baseFPL * 2.66 / 12;
+      // DHCS rounded monthly chart (ACWDL 26-01), as in the engine. [Dec 2026 audit F-03]
+      const medicalLimits = EngineAdapter.medicalLimits(members);
+      const medicalAdultLimit = medicalLimits.adult138;
+      const medicalChildLimit = medicalLimits.child266;
       // In CA, even undocumented adults can get Medi-Cal (unlike federal Medicaid)
       const medicalAdultEligible = income <= medicalAdultLimit; // No immigration status check!
       const medicalChildEligible = children > 0 && income <= medicalChildLimit;
@@ -8660,12 +8674,57 @@ window.EngineAdapter = (function () {
         : incomeMult;
       const adjustedIncome = Math.round(household.monthlyIncome * effectiveMult);
 
+      // Preset households: recompute the income-tested federal rows at the same
+      // CA-adjusted income the California programs use, and at the sub-region's
+      // adjusted costs (same rounding as adjustExpenses). Before this, CalFresh, EITC
+      // and CTC stayed at their national-income values while the income on screen
+      // rose. housing and childMedicaid stay curated, as in the load-time
+      // regeneration. Custom households set their own income and are not recomputed.
+      // [Dec 2026 audit F-01; closes July audit M1]
+      let fedBenefits = household.benefits;
+      let fedCredits = household.annualCredits;
+      if (!household.isCustom) {
+        const housingMult = (region && region.housingMult) || 1.0;
+        const otherMult = (region && region.otherMult) || 1.0;
+        const exp = household.expenses || {};
+        const caCost = (key) => Math.round((exp[key] || 0) * (key === "housing" ? housingMult : otherMult));
+        const fedRes = calculateEligibility(adjustedIncome, comp.adults, comp.children, comp.childrenAges,
+          !!household.mixedStatus, comp.adultsOver65, {
+            incomeSource: household.incomeSource || "employment",
+            childcareCost: caCost("childcare"),
+            housingCost: caCost("housing"),
+            medicalCost: caCost("healthcare") + caCost("medications"),
+            fullyUndocumented: !!household.fullyUndocumented,
+            caMonthlyChart: true,
+          });
+        const FED_SKIP = { housing: true, childMedicaid: true };
+        fedBenefits = { ...household.benefits };
+        Object.keys(fedBenefits).forEach(k => {
+          if (FED_SKIP[k]) return;
+          if (fedRes[k]) fedBenefits[k] = fedRes[k].default;
+        });
+        if (household.annualCredits) {
+          fedCredits = { ...household.annualCredits };
+          const before = household.annualCredits;
+          if (fedRes.eitc && "eitc" in before && fedRes.eitc.default !== before.eitc) {
+            fedCredits.eitc = fedRes.eitc.default;
+            fedCredits.eitcNote = fedCredits.eitc < before.eitc
+              ? "Federal EITC calculated at this region's wages. At this income the family is in the phaseout range, so the credit is below the maximum. EITC is fully refundable."
+              : "Federal EITC calculated at this region's wages. EITC is fully refundable.";
+          }
+          if (fedRes.ctc && "ctc" in before && fedRes.ctc.default !== before.ctc) {
+            fedCredits.ctc = fedRes.ctc.default;
+            fedCredits.ctcNote = "CTC is $2,200 per child, calculated at this region's wages. Part of it offsets the federal income tax the family owes. The rest comes back as the refundable Additional Child Tax Credit (ACTC): 15% of earnings over $2,500, up to $1,700 per child.";
+          }
+        }
+      }
+
       // Build a minimal federal result object for the CA function
       const federalResult = {
-        tanf: { default: household.benefits.tanf || 0 },
+        tanf: { default: fedBenefits.tanf || 0 },
         // Include children's coverage so the Medi-Cal "expansion addon" is the value
         // of coverage the state adds BEYOND all federal Medicaid rows. [Audit v6 H1]
-        medicaid: { default: (household.benefits.medicaid || 0) + (household.benefits.childMedicaid || 0) },
+        medicaid: { default: (fedBenefits.medicaid || 0) + (fedBenefits.childMedicaid || 0) },
       };
 
       const caElig = calculateCAEligibility(
@@ -8718,11 +8777,11 @@ window.EngineAdapter = (function () {
       });
 
       // Merge monthly CA benefits into household benefits
-      enhanced.benefits = { ...household.benefits, ...caBenefits };
+      enhanced.benefits = { ...fedBenefits, ...caBenefits };
       enhanced.caBenefits = caBenefits;
 
       // Merge annual credits
-      enhanced.annualCredits = { ...household.annualCredits, ...caAnnualCredits };
+      enhanced.annualCredits = { ...fedCredits, ...caAnnualCredits };
       enhanced.caAnnualCredits = caAnnualCredits;
 
       // CalWORKs replaces TANF — but the grant is only COUNTED if the family has
@@ -11169,7 +11228,7 @@ ${skippedList ? `<h2>Policies That Did Not Directly Affect This Household</h2><u
                       <p className="font-semibold text-gray-700 mb-1">California state programs</p>
                       <p>CalWORKs Maximum Aid Payment levels per CDSS ACL 26-66 (effective October 1, 2026, a 1.8% increase under AB 152). Grants equal MAP minus countable income after the $600 + 50% earned income disregard (ACL 21-130); child-only grants for citizen children of excluded parents use an MBSAC-differential deeming approximation (MPP 44-133.2) and are labeled as estimates \— county practices vary. Medi-Cal expansion per SB 75 (children, 2016), AB 133 (50+, 2022), SB 184 (all ages, Jan 2024); Medi-Cal income thresholds are computed as annual FPL \÷ 12 rather than DHCS's chart-rounded monthly values (maximum deviation under $3/month, always on the stricter side). CalEITC and YCTC per FTB 2025 tax year guidance: CalEITC amounts come from the official FTB Form 3514 lookup table (income limit $32,900; maximum credits $302/$2,016/$3,339/$3,756 by number of children); YCTC provides up to $1,189 per return for a qualifying child under 6, phasing out at $21.71 per $100 of earned income above $27,425; ITIN filers eligible per AB 1876 (2020). CARE/FERA income limits per CPUC 2025-2026 schedule; CARE provides approximately 32.5% discount on electric and 20% on gas. California Universal Meals Program (AB 130, 2021) provides free breakfast and lunch to all TK-12 public school students regardless of income or immigration status. CAPI payment standards per CDSS January 2025 schedule.</p>
                       <p className="mt-1"><strong>Medi-Cal enrollment freeze:</strong> Per 2025-26 budget trailer bill language, effective January 1, 2026, new full-scope Medi-Cal enrollment for undocumented adults age 19 and older was frozen. Children under 19 and pregnant individuals can still enroll regardless of immigration status. Existing adult enrollees retain full-scope coverage if they complete annual renewal but face new cost-sharing ($30/month starting July 2027) and loss of dental benefits (July 2026). All undocumented adults — including those who did not enroll before the freeze — remain eligible for restricted-scope (emergency) Medi-Cal, which covers ER visits, labor and delivery, and emergency dental; this is initiated retroactively by hospital billing departments. The simulator asks users to specify the family's enrollment status (whole family enrolled, children only, or no one enrolled) when the California toggle is active for undocumented or mixed-status households. Sources: DHCS, CDSS, FTB, CPUC, CDE, California Budget Center, BLS OEWS.</p>
-                      <p className="mt-1">When the California toggle is active, preset household incomes are adjusted upward by a sub-region-specific multiplier reflecting higher California wages. Documented workers receive the full regional multiplier (10\u201330%), derived from BLS Occupational Employment and Wage Statistics (May 2024) comparing California metro-area wages to national medians. Undocumented and mixed-status workers receive 50% of the regional wage premium: market forces (cost of living, competition for labor in tight markets) push wages up even in cash-pay arrangements, but wage theft, sub-minimum-wage pay, and inability to file labor complaints mean these workers capture only a fraction of the documented wage premium. For example, Bay Area documented workers receive the full 30% premium while undocumented/mixed-status workers receive a 15% premium. This ensures the Ramirez and Chen families remain representative of the approximately 900,000 Bay Area households and 3.6 million statewide households that qualify for CalEITC (CalEITC Coalition, 2024). Custom household incomes are not adjusted.</p>
+                      <p className="mt-1">When the California toggle is active, preset household incomes are adjusted upward by a sub-region-specific multiplier reflecting higher California wages. Documented workers receive the full regional multiplier (10\u201330%), derived from BLS Occupational Employment and Wage Statistics (May 2024) comparing California metro-area wages to national medians. Undocumented and mixed-status workers receive 50% of the regional wage premium: market forces (cost of living, competition for labor in tight markets) push wages up even in cash-pay arrangements, but wage theft, sub-minimum-wage pay, and inability to file labor complaints mean these workers capture only a fraction of the documented wage premium. For example, Bay Area documented workers receive the full 30% premium while undocumented/mixed-status workers receive a 15% premium. This ensures the Ramirez and Chen families remain representative of the approximately 900,000 Bay Area households and 3.6 million statewide households that qualify for CalEITC (CalEITC Coalition, 2024). Custom household incomes are not adjusted. For preset households, CalFresh, Medicaid, school meals, WIC, LIHEAP and the federal EITC and CTC are recalculated at the adjusted income and at the sub-region's adjusted housing, childcare and medical costs, so the federal and California rows use the same income. Housing assistance and children's Medicaid values remain curated.</p>
                     </div>
                     <div>
                       <p className="font-semibold text-gray-700 mb-1">Methodology note</p>

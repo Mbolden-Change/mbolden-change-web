@@ -201,7 +201,7 @@
         ? 'exempt' : 'nonExempt';
       // Note: child-only via parent ineligibility/time-out uses NON-exempt MAP when the
       // parent is in the home and needy; exempt MAP applies to non-needy caretaker cases.
-      const mapLevel = idx(cw.map[region][h.calworksExempt ? 'exempt' : 'nonExempt'], auSize, 0);
+      const mapLevel = idx(cw.map[region][status], auSize, 0);
       detail.auSize = auSize; detail.map = mapLevel; detail.region = region; detail.status = status;
 
       // Countable income (recipient rules): EID $600 then 50%

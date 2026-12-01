@@ -21,7 +21,7 @@ export function TealBand({ eyebrow, title, children, as: Tag = 'h1' }) {
 }
 
 function HouseholdCard({ hh, onSelect, index }) {
-  // ---- BEGIN VERBATIM reference lines 9943-9944 ----
+  // ---- BEGIN VERBATIM reference lines 10002-10003 ----
               const bt = getCashBenefitTotal(hh.benefits);
               const et = getExpenseTotal(hh.expenses);
   // ---- END VERBATIM ----
