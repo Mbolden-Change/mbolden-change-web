@@ -7,6 +7,21 @@
 // scripts/syncStudioSchemaCopy.ts writes the second copy. These functions
 // compare the two and are tested in studioSchemaCopy.test.mjs.
 
+/**
+ * The JSON in the output of `sanity schema list --json`. The CLI can print
+ * status lines (such as "↳ Read manifest from ...") before the listing, so
+ * this skips everything before the first line that opens the JSON and
+ * anything after its closing bracket.
+ */
+export function parseSchemaListing(text) {
+  const lines = text.split(/\r?\n/)
+  const start = lines.findIndex((line) => /^\s*[[{]/.test(line))
+  if (start === -1) throw new Error('No JSON found in the schema listing.')
+  const json = lines.slice(start).join('\n')
+  const end = Math.max(json.lastIndexOf(']'), json.lastIndexOf('}'))
+  return JSON.parse(json.slice(0, end + 1))
+}
+
 /** Type names and `type.field` names in the legacy copy (`sanity schema list --json`, or the stored document). */
 export function legacyNames(listing) {
   const entries = Array.isArray(listing) ? listing : [listing]
