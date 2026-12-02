@@ -35,6 +35,7 @@ import {
   descriptorNames,
   legacyNames,
   missingNames,
+  parseSchemaListing,
   schemaDescriptorOf,
   withSchemaDescriptor,
 } from './studioSchemaCopy.mjs'
@@ -149,7 +150,7 @@ async function main() {
   const uploaded = descriptorNames(await readDescriptor(descriptorId))
   if (uploaded.size === 0) throw new Error('The uploaded schema came back with no types. Nothing was switched.')
   if (legacyPath) {
-    const legacy = legacyNames(JSON.parse(readFileSync(legacyPath, 'utf8')))
+    const legacy = legacyNames(parseSchemaListing(readFileSync(legacyPath, 'utf8')))
     if (legacy.size === 0) throw new Error(`No legacy schema found in ${legacyPath}. Nothing was switched.`)
     const missing = missingNames(legacy, uploaded)
     if (missing.length) {

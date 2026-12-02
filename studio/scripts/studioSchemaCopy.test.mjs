@@ -4,6 +4,7 @@ import {
   descriptorNames,
   legacyNames,
   missingNames,
+  parseSchemaListing,
   schemaDescriptorOf,
   withSchemaDescriptor,
 } from './studioSchemaCopy.mjs'
@@ -50,4 +51,14 @@ test('the live manifest keeps everything but the schema pointer', () => {
   assert.equal(schemaDescriptorOf(value, 'default'), 'old')
   assert.equal(schemaDescriptorOf(next, 'default'), 'new')
   assert.throws(() => withSchemaDescriptor(value, 'other', 'new'), /no workspace named "other"/)
+})
+
+test('status lines the CLI prints around the schema listing are skipped', () => {
+  const listing = [{_id: '_.schemas.default', schema: JSON.stringify(legacyTypes)}]
+  const pretty = JSON.stringify(listing, null, 2)
+  const expected = legacyNames(listing)
+  assert.deepEqual(legacyNames(parseSchemaListing(pretty)), expected)
+  assert.deepEqual(legacyNames(parseSchemaListing(`↳ Read manifest from dist/static/create-manifest.json\n${pretty}\n`)), expected)
+  assert.deepEqual(legacyNames(parseSchemaListing(`- Extracting manifest\r\n✓ Extracted manifest (3382ms)\r\n${JSON.stringify(listing)}\nDone`)), expected)
+  assert.throws(() => parseSchemaListing('↳ Read manifest from dist\n'), /No JSON found/)
 })
