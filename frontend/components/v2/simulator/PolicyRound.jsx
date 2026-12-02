@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import classNames from 'classnames'
 import { TRADEOFF_OPTIONS, formatMoney, getCABufferForRound, getEffectiveCutPercent } from '@/lib/simulator/model'
 import { Eyebrow, Icon, RiseWords, SeverityDots, SimButton, useCountTo } from './ui'
@@ -61,12 +61,9 @@ function ProgramInfoBox({ info }) {
   )
 }
 
+// Each round starts with focus on its title (Simulator.jsx moves it there), so
+// keyboard and screen reader users begin at the top of the round.
 function CutBand({ round, current, total, children }) {
-  // Each round starts with focus on its title, so keyboard and screen reader users begin there.
-  const titleRef = useRef(null)
-  useEffect(() => {
-    if (current > 0 && titleRef.current) titleRef.current.focus({ preventScroll: true })
-  }, [current])
   return (
     <section className={styles.cutBand}>
       <div className={classNames(styles.wrap, styles.cutBandInner)}>
@@ -75,7 +72,7 @@ function CutBand({ round, current, total, children }) {
             Round {current + 1} of {total}
           </Eyebrow>
           {round.isBudgetPressure && <p className={styles.pressureTag}>Budget Pressure Scenario — Not a direct OBBB provision</p>}
-          <h1 className={styles.cutTitle} ref={titleRef} tabIndex={-1}>
+          <h1 className={styles.cutTitle} tabIndex={-1}>
             <RiseWords text={round.title} />
           </h1>
         </div>
@@ -102,15 +99,16 @@ function RoundBrief({ round }) {
   )
 }
 
-function OptionCard({ opt, selected, locked, onPick }) {
+function OptionCard({ opt, selected, locked, tabStop, onPick }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
-      disabled={locked && !selected}
+      aria-disabled={locked || undefined}
+      tabIndex={tabStop ? 0 : -1}
       onClick={onPick}
-      className={classNames(styles.option, selected && styles.optionOn, locked && styles.optionLocked)}
+      className={classNames(styles.option, selected && styles.optionOn, locked && styles.optionLocked, locked && !selected && styles.optionDim)}
       data-sim="option"
     >
       <span className={styles.optionHead}>
@@ -123,8 +121,29 @@ function OptionCard({ opt, selected, locked, onPick }) {
   )
 }
 
+/**
+ * One group of tradeoff options, as a radio group: one tab stop, arrow keys
+ * move and select, Space selects. Once the round is confirmed the options are
+ * locked (aria-disabled) and stay readable.
+ */
 function AreaOptions({ area, label, subtitle, selected, locked, onPick }) {
   const id = `sim-area-${area}`
+  const groupRef = useRef(null)
+  const options = TRADEOFF_OPTIONS[area] || []
+  const selectedIndex = options.findIndex((o) => o.id === selected)
+  const tabStopIndex = selectedIndex >= 0 ? selectedIndex : 0
+
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (!step || locked || !options.length) return
+    e.preventDefault()
+    const buttons = [...groupRef.current.querySelectorAll('[role="radio"]')]
+    const from = buttons.indexOf(document.activeElement)
+    const to = ((from >= 0 ? from : tabStopIndex) + step + options.length) % options.length
+    buttons[to].focus()
+    onPick(area, options[to].id)
+  }
+
   return (
     <div className={styles.area}>
       {label && (
@@ -133,9 +152,17 @@ function AreaOptions({ area, label, subtitle, selected, locked, onPick }) {
         </h3>
       )}
       {subtitle && <p className={styles.areaSub}>{subtitle}</p>}
-      <div className={styles.optionGrid} role="radiogroup" aria-labelledby={label ? id : undefined} aria-label={label ? undefined : 'Tradeoff options'}>
-        {(TRADEOFF_OPTIONS[area] || []).map((opt) => (
-          <OptionCard key={opt.id} opt={opt} selected={selected === opt.id} locked={locked} onPick={() => onPick(area, opt.id)} />
+      <div
+        ref={groupRef}
+        className={styles.optionGrid}
+        role="radiogroup"
+        aria-labelledby={label ? id : undefined}
+        aria-label={label ? undefined : 'Tradeoff options'}
+        aria-disabled={locked || undefined}
+        onKeyDown={onKeyDown}
+      >
+        {options.map((opt, i) => (
+          <OptionCard key={opt.id} opt={opt} selected={selected === opt.id} locked={locked} tabStop={i === tabStopIndex} onPick={() => onPick(area, opt.id)} />
         ))}
       </div>
     </div>
@@ -164,11 +191,11 @@ const pct = (n) => `${Math.round(n)}%`
 const signedMoney = (n) => (n < 0 ? '−' : '+') + formatMoney(Math.abs(n))
 
 /**
- * One policy round. The cut, the tradeoff penalties and the round history are
- * the reference build's (onChoice / onContinue are App's handlers). New here:
- * confirming applies the choice first, so the play bar updates while the round
- * stays on screen, and "Next policy round" then calls the continue handler
- * captured at confirm time, exactly as the reference build called it.
+ * One policy round. onChoice applies the cut and the tradeoff penalties and
+ * onContinue records the round (both are Simulator's handlers). Confirming
+ * applies the choice first, so the play bar updates while the round stays on
+ * screen; "Next policy round" then calls the continue handler captured at
+ * confirm time.
  */
 export default function PolicyRound({ round, household, currentBenefits, onChoice, onContinue, onGoBack, current, total, live }) {
       const [selectedChoices, setSelectedChoices] = useState({});

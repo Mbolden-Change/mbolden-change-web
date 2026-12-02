@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import classNames from 'classnames'
 import {
   REGIONS,
@@ -16,7 +16,7 @@ import {
   getExpenseTotal,
 } from '@/lib/simulator/model'
 import { TealBand } from './HouseholdSelect'
-import { Icon, SimButton, StabilityBar } from './ui'
+import { Icon, SimButton, StabilityBar, useFocusHeading } from './ui'
 import styles from './Simulator.module.scss'
 
 function Choice({ selected, onClick, children }) {
@@ -27,13 +27,29 @@ function Choice({ selected, onClick, children }) {
   )
 }
 
+const DEFAULT_NAME = 'Your Household'
+
+/**
+ * One question. With `htmlFor` the label belongs to a single input. Without
+ * it the answer is a row of buttons (or several selects), so the question
+ * names the group and any hint describes it.
+ */
 function Field({ label, htmlFor, children, hint }) {
-  const Label = htmlFor ? 'label' : 'p'
+  const id = useId()
+  if (htmlFor) {
+    return (
+      <div className={styles.field}>
+        <label className={styles.fieldLabel} htmlFor={htmlFor}>{label}</label>
+        {children}
+        {hint}
+      </div>
+    )
+  }
   return (
-    <div className={styles.field}>
-      <Label className={styles.fieldLabel} htmlFor={htmlFor}>{label}</Label>
+    <div className={styles.field} role="group" aria-labelledby={`${id}-label`} aria-describedby={hint ? `${id}-hint` : undefined}>
+      <p className={styles.fieldLabel} id={`${id}-label`}>{label}</p>
       {children}
-      {hint}
+      {hint && <div id={`${id}-hint`}>{hint}</div>}
     </div>
   )
 }
@@ -69,6 +85,12 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
         if (field === "adults" && (newConfig.adultsOver65 || 0) > value) {
           newConfig.adultsOver65 = value;
         }
+        // The income source question only shows with an adult 65 or older. When
+        // there is none, the answer goes back to employment, so a hidden
+        // "retirement" or "mixed" can't shape the benefits.
+        if ((newConfig.adultsOver65 || 0) === 0) {
+          newConfig.incomeSource = "employment";
+        }
         setConfig(newConfig);
       };
 
@@ -77,6 +99,13 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
         newAges[index] = age;
         setConfig({ ...config, childrenAges: newAges });
       };
+
+      // A blank name falls back to the default everywhere the name is shown.
+      const displayName = config.name.trim() || DEFAULT_NAME;
+
+      // Changing step starts at the top of the builder, with focus on its heading.
+      useFocusHeading([step], { onMount: true });
+      useEffect(() => { window.scrollTo(0, 0); }, [step]);
 
       const rawExpenses = estimateExpenses(config.adults, config.children, config.children > 0, config.fullyUndocumented);
       const preRegionExpenses = config.customExpenses || (config.region ? adjustExpenses(rawExpenses, config.region) : rawExpenses);
@@ -135,7 +164,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
       })();
 
       const storyData = generateCustomStory({
-        name: config.name,
+        name: displayName,
         adults: config.adults,
         children: config.children,
         income: config.income,
@@ -155,7 +184,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
       const createHousehold = () => {
         const household = {
           id: "custom-" + Date.now(),
-          name: config.name,
+          name: displayName,
           description: config.children > 0
             ? `${config.adults} adult${config.adults !== 1 ? "s" : ""}, ${config.children} child${config.children !== 1 ? "ren" : ""}. Monthly income: ${formatMoney(config.income)}.`
             : `${config.adults} adult${config.adults !== 1 ? "s" : ""}. Monthly income: ${formatMoney(config.income)}.`,
@@ -320,7 +349,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
             label="Combined monthly earned income"
             htmlFor="sim-hh-income"
             hint={
-              <p className={styles.hint}>
+              <p className={styles.hint} id="sim-hh-income-hint">
                 Income at or below federal poverty line (~{formatMoney(calculateFPL(config.adults + config.children))} for your
                 household) = income-based benefits
               </p>
@@ -335,6 +364,8 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
                 onChange={(e) => handleInputChange('income', Math.max(0, parseInt(e.target.value) || 0))}
                 className={styles.input}
                 step="100"
+                min="0"
+                aria-describedby="sim-hh-income-hint"
               />
             </div>
           </Field>
@@ -448,13 +479,14 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
             Cost of living shapes this family's financial reality. Select a region to set realistic expense estimates — you
             can fine-tune them in the next step.
           </p>
-          <div className={styles.regionGrid}>
+          <div className={styles.regionGrid} role="group" aria-label="Region">
             {REGIONS.map((r) => {
               const adj = adjustExpenses(rawExpenses, r)
               const adjTotal = getExpenseTotal(adj)
               const baseTotal = getExpenseTotal(rawExpenses)
               const diff = adjTotal - baseTotal
-              const isOn = config.region && config.region.id === r.id
+              // With no region chosen yet, the household uses National Average.
+              const isOn = config.region ? config.region.id === r.id : !!r.isDefault
               return (
                 <button
                   type="button"
@@ -517,8 +549,9 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
                   id={`sim-exp-${key}`}
                   type="number"
                   value={Math.round(baseExpenses[key])}
+                  min="0"
                   onChange={(e) => {
-                    const newExpenses = { ...baseExpenses, [key]: parseInt(e.target.value) || 0 }
+                    const newExpenses = { ...baseExpenses, [key]: Math.max(0, parseInt(e.target.value) || 0) }
                     setConfig((prev) => ({ ...prev, customExpenses: newExpenses }))
                   }}
                   className={classNames(styles.input, styles.inputShort)}
@@ -540,7 +573,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
           <dl className={styles.review}>
             <div>
               <dt>Household:</dt>
-              <dd>{config.name}</dd>
+              <dd>{displayName}</dd>
             </div>
             <div>
               <dt>Members:</dt>

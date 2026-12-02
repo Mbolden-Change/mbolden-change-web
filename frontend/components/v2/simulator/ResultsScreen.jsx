@@ -68,6 +68,15 @@ function QolChart({ history }) {
           </g>
         ))}
       </svg>
+      {/* The same points as text: the chart is one image to assistive technology. */}
+      <ol className={styles.srOnly} aria-label="Household stability at the start and after each policy round" data-sim="chart-list">
+        {pts.map((p, i) => (
+          <li key={i}>
+            {i === 0 ? 'Start' : `Round ${i}`}
+            {p.label && p.label !== 'Start' ? `, ${p.label}` : ''}: {Math.round(p.score)}%
+          </li>
+        ))}
+      </ol>
     </ChartReveal>
   )
 }
@@ -117,8 +126,21 @@ function ChartReveal({ children }) {
 
 function ShareLinks() {
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const url = SHARE_URL
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopyFailed(false)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+      setCopyFailed(true)
+    }
+  }
   return (
+    <>
     <span className={styles.shareRow}>
       <a href={`mailto:?body=${encodeURIComponent(url)}`} aria-label="Share via Email" className={styles.shareBtn}>
         <Icon name="mail" size={18} />
@@ -138,20 +160,15 @@ function ShareLinks() {
           <path d="M135.72 44.03C202.22 93.57 273.88 195.36 300 249.13c26.12-53.77 97.78-155.56 164.28-205.1C528.61-5.53 599.95-23.82 599.95 71.33c0 19.04-10.91 159.87-17.3 182.7-22.27 79.55-103.58 99.82-175.72 87.56 126.15 21.5 158.3 92.68 88.98 163.85-131.91 135.42-189.6-33.97-204.38-77.39-2.72-7.99-3.99-11.72-4.01-8.56-.02-3.16-1.29.57-4.01 8.56-14.78 43.42-72.47 212.81-204.38 77.39-69.32-71.17-37.17-142.35 88.98-163.85-72.14 12.26-153.45-8.01-175.72-87.56C-14.39 231.2 3.38 90.37 3.38 71.33c0-95.15 71.34-76.86 135.72-27.3z" />
         </svg>
       </a>
-      <button
-        type="button"
-        onClick={() => {
-          navigator.clipboard.writeText(url).then(() => {
-            setCopied(true)
-            setTimeout(() => setCopied(false), 2000)
-          })
-        }}
-        aria-label="Copy simulator link to clipboard"
-        className={styles.shareBtn}
-      >
+      <button type="button" onClick={copy} aria-label="Copy simulator link to clipboard" className={styles.shareBtn}>
         <Icon name={copied ? 'check' : 'link'} size={18} />
       </button>
     </span>
+    {/* Announced politely; the failure message is also visible. */}
+    <span role="status" aria-live="polite" className={copyFailed ? styles.actionNote : styles.srOnly} data-sim="copy-status">
+      {copied ? 'Link copied.' : copyFailed ? `We couldn't copy the link. Copy it from here: ${url}` : ''}
+    </span>
+    </>
   )
 }
 
@@ -171,7 +188,7 @@ function Action({ icon, tone, title, desc, children, ...props }) {
   )
 }
 
-export default function ResultsScreen({ household, region, finalBenefits, finalScore, allChoices, skippedRounds, rounds, qolHistory, onRestart }) {
+export default function ResultsScreen({ household, region, adjustedExpenses, finalBenefits, finalScore, allChoices, skippedRounds, rounds, qolHistory, onRestart }) {
       const originalBenefits = getBenefitTotal(household.benefits);
       const remainingBenefits = getBenefitTotal(finalBenefits);
       const totalLost = originalBenefits - remainingBenefits;
@@ -183,6 +200,24 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
   // Final stability counts down from where the family started.
   const [shownFinal, counting] = useCountTo(finalScore, { from: qolHistory.length ? qolHistory[0].score : finalScore, duration: 1800 })
   const band = stabilityBand(shownFinal)
+
+  // Download Summary: the same expense figures and starting score the screen
+  // shows. If the browser blocks the new window, say so here.
+  const [summaryBlocked, setSummaryBlocked] = useState(false)
+  const downloadSummary = () => {
+    const opened = generateSimulationSummary({
+      household,
+      region,
+      expenses: adjustedExpenses,
+      startScore: qolHistory.length ? qolHistory[0].score : undefined,
+      finalBenefits,
+      finalScore,
+      allChoices,
+      skippedRounds,
+      rounds,
+    })
+    setSummaryBlocked(!opened)
+  }
 
   return (
     <div data-sim="results">
@@ -233,7 +268,7 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
 
       <section className={styles.white}>
         <div className={styles.wrap}>
-          <Eyebrow dash="teal">HOUSEHOLD STABILITY TRAJECTORY</Eyebrow>
+          <Eyebrow dash="teal" role="heading" aria-level={2}>HOUSEHOLD STABILITY TRAJECTORY</Eyebrow>
           <p className={styles.small}>Each point represents a new round of cuts to safety net programs</p>
           <QolChart history={qolHistory} />
         </div>
@@ -485,7 +520,7 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
               tone="black"
               title="Download Summary"
               desc="Get a printable one-page summary for testimony, grants, or presentations"
-              onClick={() => generateSimulationSummary({ household, region, finalBenefits, finalScore, allChoices, skippedRounds, rounds })}
+              onClick={downloadSummary}
             />
             <Action icon="bolt" tone="yellow" title="Use This in Your Work" desc="Contact us to bring the simulator into trainings, workshops, or advocacy" href="mailto:action@mboldenchange.org" />
             <Action
@@ -498,6 +533,9 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
               rel="noopener noreferrer"
             />
           </div>
+          <p role="alert" className={styles.actionNote} data-sim="summary-blocked">
+            {summaryBlocked ? 'Your browser blocked the summary window. Allow pop-ups for this site and try again.' : ''}
+          </p>
         </div>
       </section>
 

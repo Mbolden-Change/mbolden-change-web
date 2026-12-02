@@ -60,6 +60,7 @@
     "vitest": "latest",
     "playwright": "latest",
     "@vitest/browser-playwright": "latest",
-    "@vitest/coverage-v8": "latest"
+    "@vitest/coverage-v8": "latest",
+    "axe-core": "^4.13.0"
   }
 }

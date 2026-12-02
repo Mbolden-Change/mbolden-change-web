@@ -78,9 +78,9 @@ export default function RegionSelect({ household, onSelect, caState, onCaToggle,
                   credits replace a fraction of the loss, not the whole.
                 </p>
                 {(household.mixedStatus || household.fullyUndocumented) && (
-                  <div className={styles.caQuestion}>
-                    <p className={styles.fieldLabel}>Is this family enrolled in Medi-Cal?</p>
-                    <p className={styles.small}>
+                  <div className={styles.caQuestion} role="group" aria-labelledby="sim-q-medi-cal" aria-describedby="sim-q-medi-cal-hint">
+                    <p className={styles.fieldLabel} id="sim-q-medi-cal">Is this family enrolled in Medi-Cal?</p>
+                    <p className={styles.small} id="sim-q-medi-cal-hint">
                       California expanded full-scope Medi-Cal to all income-eligible residents regardless of immigration
                       status — but many undocumented families never applied. Fear of government systems, language barriers,
                       or simply not knowing the program exists keeps enrollment low. Starting January 2026, new enrollment for
@@ -104,7 +104,7 @@ export default function RegionSelect({ household, onSelect, caState, onCaToggle,
                         <p>
                           No one in this family has health coverage.{' '}
                           {household.children > 0
-                            ? 'The children are technically still eligible to enroll — but the parents never applied, and enrollment requires interacting with a government system many undocumented families avoid.'
+                            ? 'The children are technically still eligible to enroll — but the parents never applied, and enrollment requires interacting with a government system many undocumented families avoid. '
                             : ''}
                           The enrollment freeze means the adults can no longer apply for full-scope coverage even if they wanted to.
                         </p>
@@ -138,9 +138,9 @@ export default function RegionSelect({ household, onSelect, caState, onCaToggle,
                   </div>
                 )}
                 {household.mixedStatus && !household.fullyUndocumented && household.children > 0 && (
-                  <div className={styles.caQuestion}>
-                    <p className={styles.fieldLabel}>Has this family applied for CalWORKs for their citizen children?</p>
-                    <p className={styles.small}>
+                  <div className={styles.caQuestion} role="group" aria-labelledby="sim-q-calworks" aria-describedby="sim-q-calworks-hint">
+                    <p className={styles.fieldLabel} id="sim-q-calworks">Has this family applied for CalWORKs for their citizen children?</p>
+                    <p className={styles.small} id="sim-q-calworks-hint">
                       US-citizen children of ITIN parents qualify for a child-only CalWORKs cash grant — roughly $900–$1,070/month
                       for a family like this, depending on region — with part of the parents' income counted against it
                       (estimated — the exact amount varies by county). Most mixed-status families never apply: fear of

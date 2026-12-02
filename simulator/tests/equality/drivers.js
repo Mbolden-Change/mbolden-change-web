@@ -195,13 +195,54 @@ class NewDriver {
     await this.page.waitForSelector('[data-sim-root][data-screen="select"]');
   }
 
-  async builderSet({ adults, children, income, status }) {
+  async builderSet({ adults, children, income, status, over65ThenBack }) {
     const p = this.page;
     await p.locator('button', { hasText: adults === 1 ? '1 adult' : '2 adults' }).first().click();
+    if (over65ThenBack) {
+      // Adults 65+ to 1, Social Security as the income source, then adults 65+ back to 0.
+      const over65 = p.locator('[role="group"]', { hasText: 'How many adults are age 65 or older?' });
+      await over65.locator('button', { hasText: /^1$/ }).click();
+      await p.locator('button', { hasText: 'Social Security / retirement' }).click();
+      await over65.locator('button', { hasText: /^0$/ }).click();
+    }
     await p.selectOption('#sim-hh-children', String(children));
     await p.fill('#sim-hh-income', String(income));
     const label = { citizen: 'SSN (US Citizen', mixed: 'ITIN (Mixed-Status Family)', undocumented: 'ITIN (Fully Undocumented)' }[status];
     await p.locator('label', { hasText: label }).locator('input').check();
+  }
+
+  /** Builder step 3: choose a region. */
+  async builderRegion(name) {
+    await this.page.locator('[data-sim="builder-step"] button', { has: this.page.locator('span', { hasText: new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }) }).first().click();
+  }
+
+  /**
+   * Results screen: opens Download Summary and reads the new window's name,
+   * starting stability and the expense total in its balance lines.
+   */
+  async readSummary() {
+    const [popup] = await Promise.all([
+      this.page.context().waitForEvent('page'),
+      this.page.locator('[data-sim="results"] button', { hasText: 'Download Summary' }).click(),
+    ]);
+    await popup.waitForLoadState();
+    const data = await popup.evaluate(() => {
+      const box = (label) => {
+        const l = [...document.querySelectorAll('.stat-box .lbl')].find((e) => e.textContent.trim() === label);
+        return l ? l.parentElement.querySelector('.val').textContent.trim() : null;
+      };
+      const expenses = [...new Set([...document.querySelectorAll('.stat-box .lbl')].map((e) => (e.textContent.match(/− (\$[\d,]+) expenses/) || [])[1]).filter(Boolean))];
+      return {
+        title: document.title,
+        heading: document.querySelector('h1').textContent,
+        startingStability: box('Starting stability'),
+        finalStability: box('Final stability'),
+        expenses,
+        printButton: !!document.querySelector('button.print-btn'),
+      };
+    });
+    await popup.close();
+    return data;
   }
 
   async builderNext() {
@@ -213,4 +254,19 @@ class NewDriver {
   }
 }
 
-module.exports = { NewDriver, numbersIn, parseMoney };
+// Where the analytics tags report to. gtag.js itself (googletagmanager.com) is
+// not on this list: it still loads, so the page's security policy is exercised.
+const ANALYTICS_REPORTS =
+  /^https:\/\/(?:[a-z0-9-]+\.)*(?:google-analytics\.com|analytics\.google\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com)\/|^https:\/\/www\.google\.com\/(?:g\/collect|ccm\/|pagead\/|ads\/)/i;
+
+/**
+ * Test runs must not count as visits. Vercel Analytics gets an empty script
+ * (locally it doesn't exist), and anything the Google tag would report is
+ * answered here instead of being sent.
+ */
+async function stubAnalytics(context) {
+  await context.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await context.route((u) => ANALYTICS_REPORTS.test(u.href), (r) => r.fulfill({ status: 204, body: '' }));
+}
+
+module.exports = { NewDriver, numbersIn, parseMoney, stubAnalytics };

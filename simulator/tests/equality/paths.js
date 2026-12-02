@@ -15,19 +15,25 @@ const NATIONAL = ['Rural / Small Town', 'Southern Metro', 'Midwest Metro', 'Nati
 const CA_REGIONS = ['Bay Area', 'Central Valley'];
 const PATTERNS = ['first', 'last', 'alternating'];
 
-// Preset households have no `children` field, so on the region step the
-// page offers them two Medi-Cal answers ("Children only" and the
-// CalWORKs question need household.children > 0). Unanswered is a third path.
+// On the region step, with California on, the page asks mixed-status and
+// undocumented households about Medi-Cal (three answers; unanswered is a
+// fourth path) and asks the mixed-status household about CalWORKs.
 const MEDI_CAL = {
   unanswered: [],
   all: ['Yes — whole family enrolled'],
   none: ['No one enrolled'],
+  'children only': ['Children only — parents did not apply'],
+};
+const CALWORKS = {
+  yes: ['Yes — receiving a child-only grant'],
+  no: ["No — never applied (most don't)"],
 };
 
-// The Medi-Cal question appears for mixed-status and undocumented households.
 function caAnswerSets(household) {
-  if (/Ramirez|Chen/.test(household)) return Object.entries(MEDI_CAL).map(([m, a]) => ({ key: `medi-cal ${m}`, answers: a }));
-  return [{ key: 'no questions', answers: [] }];
+  if (!/Ramirez|Chen/.test(household)) return [{ key: 'no questions', answers: [] }];
+  const sets = Object.entries(MEDI_CAL).map(([m, a]) => ({ key: `medi-cal ${m}`, answers: a }));
+  if (/Ramirez/.test(household)) sets.push(...Object.entries(CALWORKS).map(([m, a]) => ({ key: `calworks ${m}`, answers: a })));
+  return sets;
 }
 
 const BUILDERS = [
@@ -37,6 +43,12 @@ const BUILDERS = [
   { key: '1 adult, no children, $1,200', adults: 1, children: 0, income: 1200, status: 'citizen' },
   // Not in the spec's list: covers the high-income "About this household" step.
   { key: '1 adult, no children, $12,000 (high-income step)', adults: 1, children: 0, income: 12000, status: 'citizen', gate: true },
+  // A region other than the default, and Download Summary at the end: the summary's
+  // expense total and starting score must equal the screen's.
+  { key: '2 adults, 2 children, $2,000, High-Cost Metro', adults: 2, children: 2, income: 2000, status: 'citizen', region: 'High-Cost Metro', patterns: ['first'], summary: true },
+  // Adults 65+ set to 1, Social Security chosen, then adults 65+ set back to 0:
+  // the hidden income source must not shape the benefits.
+  { key: '2 adults, 2 children, $2,000, adults 65+ set to 1 (Social Security) then back to 0', adults: 2, children: 2, income: 2000, status: 'citizen', over65ThenBack: true, patterns: ['first'] },
 ];
 
 function buildPaths() {
@@ -49,9 +61,12 @@ function buildPaths() {
           paths.push({ id: `${household} | ${region} | CA on, ${set.key} | ${pattern}`, group: household + ' CA', household, region, ca: true, answers: set.answers, pattern });
   }
   for (const b of BUILDERS) {
-    const patterns = b.gate ? ['first'] : PATTERNS;
-    for (const pattern of patterns) paths.push({ id: `Build Your Own: ${b.key} | CA off | ${pattern}`, group: 'builder ' + b.key, builder: b, expectGate: !!b.gate, pattern });
+    const patterns = b.patterns || (b.gate ? ['first'] : PATTERNS);
+    for (const pattern of patterns)
+      paths.push({ id: `Build Your Own: ${b.key} | CA off | ${pattern}${b.summary ? ' | with Download Summary' : ''}`, group: 'builder ' + b.key, builder: b, expectGate: !!b.gate, pattern, summary: !!b.summary });
   }
+  // Download Summary for a California preset: the starting score there is not the household's baseline.
+  paths.push({ id: 'Maria — Single Mother | Bay Area | CA on, no questions | first | with Download Summary', group: 'summary Maria CA', household: 'Maria — Single Mother', region: 'Bay Area', ca: true, answers: [], pattern: 'first', summary: true });
   // "Previous round": go back from round 3 and play on (not in the spec's list; covers the feature).
   for (const [household, region, ca, answers] of [
     ['Maria — Single Mother', 'National Average', false, []],

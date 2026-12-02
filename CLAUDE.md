@@ -104,6 +104,11 @@ session. `.cursor/rules/` holds the same codebase rules for Cursor.
   - the snapshot test (`node simulator/tests/snapshot/snapshot.js`), run with
     `--motion on` and with `--motion reduce`: 0 differences required
   - the keyboard test (`node simulator/tests/keyboard.js`)
+  - the accessibility test (`node simulator/tests/a11y.js`)
+- `/simulator` is the only route with a Content-Security-Policy
+  (`frontend/next.config.ts`). When the header or footer loads something from
+  a new host, add the host there. Don't add a policy to other routes without
+  a review of their embeds.
 - Numbers: any PR that changes a number in the snapshot must include a
   before-and-after table of every changed value and Minh's approval of those
   numbers before the snapshot is re-recorded. Never re-record the snapshot to

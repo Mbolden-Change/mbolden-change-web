@@ -1,6 +1,7 @@
 /**
  * Checks the simulator's household model (frontend/lib/simulator/model.js) on its own,
- * without a browser: national presets, the California layer and the Medi-Cal cutoffs.
+ * without a browser: national presets, the California layer, the Medi-Cal cutoffs, preset
+ * composition, the California questions, CARE limits and the Download Summary builder.
  * Run: node simulator/tests/model.test.js  (from the repo root, Node 22+)
  *
  * The snapshot test proves the page still shows its recorded numbers. This file checks
@@ -112,6 +113,110 @@ async function loadModel() {
   check('household of 3 at 3,143, California chart: adult eligible', fedRow(3143, true), true);
   check('household of 3 at 3,144, California chart: not eligible', fedRow(3144, true), false);
   check('household of 3 at 3,142, national mode (annual FPL / 12 = 3,141.80): not eligible', fedRow(3142, false), false);
+
+  console.log('\n== Preset composition lives on the household (December 2026 code audit, C-08) ==');
+  // The values the two maps in model.js held before they were removed.
+  const composition = {
+    'single-mom': { adults: 1, children: 2, childrenAges: [4, 9], adultsOver65: 0 },
+    'elderly-couple': { adults: 2, children: 0, childrenAges: [], adultsOver65: 2 },
+    'working-family': { adults: 2, children: 3, childrenAges: [2, 7, 12], adultsOver65: 0 },
+    'mixed-status': { adults: 2, children: 3, childrenAges: [3, 8, 13], adultsOver65: 0 },
+    'undocumented': { adults: 2, children: 2, childrenAges: [4, 10], adultsOver65: 0 },
+    'middle-class': { adults: 2, children: 2, childrenAges: [10, 7], adultsOver65: 0 },
+  };
+  check('six presets', M.HOUSEHOLDS.map((h) => h.id), Object.keys(composition));
+  for (const [id, want] of Object.entries(composition)) {
+    const h = hh(id);
+    check(`${id}: adults, children, childrenAges, adultsOver65`, { adults: h.adults, children: h.children, childrenAges: h.childrenAges, adultsOver65: h.adultsOver65 }, want);
+    check(`${id}: members = adults + children`, h.members, want.adults + want.children);
+  }
+
+  console.log('\n== California answers that are now reachable (C-08) ==');
+  // Expected values are the spec's table; the Medi-Cal default is "whole family enrolled".
+  for (const rid of ['ca-bay-area', 'ca-central-valley']) {
+    const chen = (answer) => M.applyCALayer(hh('undocumented'), ca(rid), answer ? { medicalEnrolledPreFreeze: answer } : {});
+    check(`Chen x ${rid}: whole family enrolled, Medi-Cal expansion`, chen('all').benefits.medicalExpansion, 1500);
+    check(`Chen x ${rid}: unanswered is the same as whole family`, chen(null).benefits, chen('all').benefits);
+    check(`Chen x ${rid}: children only, Medi-Cal expansion`, chen('children-only').benefits.medicalExpansion, 600);
+    check(`Chen x ${rid}: no one enrolled, no Medi-Cal expansion row`, 'medicalExpansion' in chen('none').benefits, false);
+
+    const rz = (opts) => M.applyCALayer(hh('mixed-status'), ca(rid), opts);
+    check(`Ramirez x ${rid}: whole family enrolled, Medi-Cal expansion and children's Medicaid`, [rz({ medicalEnrolledPreFreeze: 'all' }).benefits.medicalExpansion, rz({ medicalEnrolledPreFreeze: 'all' }).benefits.childMedicaid], [900, 900]);
+    const kids = rz({ medicalEnrolledPreFreeze: 'children-only' });
+    check(`Ramirez x ${rid}: children only, no Medi-Cal expansion row, children's Medicaid stays`, ['medicalExpansion' in kids.benefits, kids.benefits.childMedicaid], [false, 900]);
+    // Today "children only" and "no one enrolled" give the Ramirez family the same rows.
+    check(`Ramirez x ${rid}: children only and no one enrolled give the same benefit rows`, kids.benefits, rz({ medicalEnrolledPreFreeze: 'none' }).benefits);
+
+    const grant = rid === 'ca-bay-area' ? 924 : 950;
+    const yes = rz({ calworksApplied: true });
+    check(`Ramirez x ${rid}: CalWORKs applied, grant counted as cash support`, [yes.benefits.tanf, M.getCashBenefitTotal(yes.benefits), yes.calworksUnclaimed], [grant, 1213 + grant, undefined]);
+    for (const [label, opts] of [['not applied', { calworksApplied: false }], ['unanswered', {}]]) {
+      const no = rz(opts);
+      check(`Ramirez x ${rid}: CalWORKs ${label}, grant shown as unclaimed`, [no.benefits.tanf, M.getCashBenefitTotal(no.benefits), no.calworksUnclaimed.amount], [undefined, 1213, grant]);
+    }
+  }
+
+  console.log('\n== CARE income limits: CPUC schedule, June 1, 2026 through May 31, 2027 ==');
+  check('limits by household size', M.CARE_INCOME_LIMITS, { 1: 43280, 2: 43280, 3: 54640, 4: 66000, 5: 77360, 6: 88720, 7: 100080, 8: 111440 });
+  const care = (annual, adults, children) => M.calculateCAEligibility(annual / 12, adults, children, Array(children).fill(9), false, 0, { calworksRegion: 1, incomeSource: 'employment' }, fr).careDiscount.eligible;
+  check('household of 4 at $66,000: eligible', care(66000, 2, 2), true);
+  check('household of 4 at $66,012: not eligible', care(66012, 2, 2), false);
+  check('household of 8 at $111,432: eligible', care(111432, 2, 6), true);
+  check('household of 8 at $111,444: not eligible', care(111444, 2, 6), false);
+  // No preset's CARE eligibility changes in any sub-region against the June 2025 to May 2026 schedule.
+  const OLD_CARE = { 1: 42300, 2: 42300, 3: 53300, 4: 64300, 5: 75300, 6: 86300, 7: 97300, 8: 108300 };
+  for (const h of M.HOUSEHOLDS) {
+    const got = M.CA_SUBREGIONS.map((r) => M.applyCALayer(h, r, {})).map((e) => e.caEligibility.careDiscount.eligible);
+    const before = M.CA_SUBREGIONS.map((r) => M.applyCALayer(h, r, {})).map((e) => e.monthlyIncome * 12 <= OLD_CARE[Math.min(h.members, 8)]);
+    check(`${h.id}: CARE eligibility unchanged in all ${M.CA_SUBREGIONS.length} sub-regions`, got, before);
+  }
+
+  console.log('\n== Build Your Own: income source with no adult 65 or older (C-07) ==');
+  // 2 adults, 2 children under 5, $2,000 a month, citizen, National Average, with the
+  // builder's own expense estimate (the page passes childcare, housing and medical costs).
+  const est = M.estimateExpenses(2, 2, true, false);
+  const builder = (incomeSource) => {
+    const r = M.calculateEligibility(2000, 2, 2, [3, 3], false, 0, { incomeSource, childcareCost: est.childcare || 0, housingCost: est.housing || 0, medicalCost: (est.healthcare || 0) + (est.medications || 0), fullyUndocumented: false });
+    return [r.snap.default, r.eitc.default, r.ctc.default];
+  };
+  check('a stale "retirement": CalFresh, EITC, CTC', builder('retirement'), [962, 0, 0]);
+  check('employment: CalFresh, EITC, CTC', builder('employment'), [1023, 7152, 3225]);
+
+  console.log('\n== Download Summary (C-01, C-06) ==');
+  // A Build Your Own household in High-Cost Metro. Its expenses are stored already
+  // adjusted for the region, as HouseholdBuilder.jsx stores them.
+  const highCost = M.REGIONS.find((r) => r.id === 'high-cost');
+  const badName = '<b>Test</b> & <img src=x onerror=alert(1)>';
+  const custom = {
+    id: 'custom-test', name: badName, description: '2 adults, 2 children. Monthly income: $2,000.', isCustom: true,
+    monthlyIncome: 2000, members: 4, adults: 2, children: 2, childrenAges: ['under5', 'under5'], adultsOver65: 0,
+    mixedStatus: false, fullyUndocumented: false, baselineQuality: 41, customRegion: highCost,
+    benefits: { snap: 1023, medicaid: 1400 }, annualCredits: { ctc: 3225, eitc: 7152 },
+    expenses: M.adjustExpenses(est, highCost),
+  };
+  const ownTotal = M.getExpenseTotal(custom.expenses);
+  const doubled = M.getExpenseTotal(M.adjustExpenses(custom.expenses, highCost));
+  check('High-Cost Metro expenses: own total, and what applying the region twice would give', [ownTotal, doubled], [5316, 7347]);
+  const summary = (extra) => M.buildSimulationSummaryHtml({ household: custom, region: highCost, expenses: custom.expenses, startScore: 41, finalBenefits: custom.benefits, finalScore: 41, allChoices: [], skippedRounds: [], rounds: [], generatedOn: 'TEST DATE', ...extra });
+  const html = summary({});
+  check('builder is pure: same input, same string', summary({}), html);
+  check('expense total is the household\'s own', [html.includes('− $5,316 expenses'), html.includes('7,347')], [true, false]);
+  check('without expenses passed in, a custom household\'s own expenses are used', summary({ expenses: undefined }).includes('− $5,316 expenses'), true);
+  const escaped = '&lt;b&gt;Test&lt;/b&gt; &amp; &lt;img src=x onerror=alert(1)&gt;';
+  check('name is escaped in the title', html.includes(`<title>Safety Net Simulation Summary — ${escaped}</title>`), true);
+  check('name is escaped in the heading', html.includes(`<h1>${escaped}</h1>`), true);
+  check('no tag from the name reaches the page', [html.includes('<img'), html.includes('<b>Test')], [false, false]);
+  check('escapeHtml', M.escapeHtml(`<a href="x" onclick='y'>&`), '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;');
+  check('no inline script handlers in the summary', /\son[a-z]+\s*=/i.test(html.split(escaped).join('')), false);
+  check('region and date are placed as text', html.includes('Region: High-Cost Metro<br/>Generated: TEST DATE'), true);
+  // Starting stability is the first score on the results trajectory, not baselineQuality.
+  // Maria in the Bay Area: baselineQuality 50, plus the California bonus = 56 at the start.
+  const mariaCA = M.applyCALayer(hh('single-mom'), ca('ca-bay-area'), {});
+  const caBonus = Math.min(8, Object.keys(mariaCA.caBenefits).filter((k) => mariaCA.caBenefits[k] > 0).length * 2);
+  const startScore = Math.min(97, mariaCA.baselineQuality + caBonus);
+  const mariaHtml = M.buildSimulationSummaryHtml({ household: mariaCA, region: ca('ca-bay-area'), expenses: M.adjustExpenses(mariaCA.expenses, ca('ca-bay-area')), startScore, finalBenefits: mariaCA.benefits, finalScore: startScore, allChoices: [], skippedRounds: [], rounds: [], generatedOn: 'TEST DATE' });
+  check('Maria, Bay Area: baselineQuality and starting score', [mariaCA.baselineQuality, startScore], [50, 56]);
+  check('summary prints the starting score', [mariaHtml.includes('>56%</div><div class="lbl">Starting stability'), mariaHtml.includes('>50%</div><div class="lbl">Starting stability')], [true, false]);
 
   console.log('\n==============================');
   console.log('passed: ' + passed + '  failed: ' + failed);

@@ -32,7 +32,6 @@ export default function HouseholdIntro({ household, adjustedExpenses, region, on
       const benefitTotal = getCashBenefitTotal(household.benefits);
       const expenseTotal = getExpenseTotal(adjustedExpenses);
       const surplus = household.monthlyIncome + benefitTotal - expenseTotal;
-  // Keeps the reference build's hook order: its breakdown toggle state lived inside the render.
   const [detailOpen, setDetailOpen] = useState(false)
 
   return (
