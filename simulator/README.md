@@ -26,7 +26,7 @@ From the repo root, with the site running (`npm run build && npm start` in
 ```sh
 node simulator/tests/engine.test.js          # engine rules: 56/56
 node simulator/tests/engine-files.test.js    # the three engine files' sha256
-node simulator/tests/model.test.js           # household model, California layer, questions, CARE limits, summary: 132/132
+node simulator/tests/model.test.js           # household model, California layer, questions, CARE limits, summary: 139/139
 node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator --motion reduce
 node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator --motion on
 node simulator/tests/keyboard.js http://localhost:3000/simulator
@@ -194,7 +194,9 @@ deployed to.
   a California toggle in the builder.
 - "No one enrolled" means no child is enrolled either: for the Ramirez family
   the answer removes the children's Medicaid row, and the Medicaid cuts round
-  then does not apply. "Children only" keeps the row.
+  then does not apply. "Children only" keeps the row. On "No one enrolled"
+  the household intro's note also drops children's Medicaid from the list of
+  what the family receives.
 - In California mode the run starts a few points above the household's
   baseline (the California bonus). The household intro's "Household Stability"
   callout, the "starts at NN% stability" sentence in the note under it and the

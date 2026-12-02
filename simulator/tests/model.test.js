@@ -165,6 +165,16 @@ async function loadModel() {
     check(`Chen x ${rid}: the Medicaid cuts round never applies`, [null, 'all', 'children-only', 'none'].map((a) => medicaidCap.appliesTo(mediCal('undocumented', rid, a))), [false, false, false, false]);
   }
   check('the answer does not change the preset itself', hh('mixed-status').benefits.childMedicaid, 900);
+  // The household intro's note lists children's Medicaid for every answer except "no one enrolled".
+  const WITH = 'What they receive flows through their citizen children: their share of CalFresh, children\u2019s Medicaid, school meals, and WIC.';
+  const WITHOUT = 'What they receive flows through their citizen children: their share of CalFresh, school meals and WIC.';
+  for (const rid of ['ca-bay-area', 'ca-central-valley']) {
+    const notes = [null, 'all', 'children-only', 'none'].map((a) => mediCal('mixed-status', rid, a).baselineNote);
+    check(`Ramirez x ${rid}: the note's sentence by answer`, notes.map((n) => [n.includes(WITH), n.includes(WITHOUT)]), [[true, false], [true, false], [true, false], [false, true]]);
+    check(`Ramirez x ${rid}: nothing else in the note changes`, notes[3].replace(WITHOUT, WITH), notes[0]);
+    check(`Chen x ${rid}: the note does not change`, mediCal('undocumented', rid, 'none').baselineNote, hh('undocumented').baselineNote);
+  }
+  check('the preset note itself is unchanged', hh('mixed-status').baselineNote.includes(WITH), true);
   // Other households are not asked the question; an answer leaves their rows alone.
   for (const id of ['single-mom', 'elderly-couple', 'working-family', 'middle-class']) {
     check(`${id}: "none" changes nothing`, mediCal(id, 'ca-bay-area', 'none').benefits, mediCal(id, 'ca-bay-area', null).benefits);

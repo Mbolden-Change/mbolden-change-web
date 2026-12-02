@@ -1086,6 +1086,12 @@ import { EngineAdapter } from './adapter.js';
       // household above. Unanswered, "all" and "children-only" keep the row.
       if (medicalEnrollment === "none" && household.mixedStatus) {
         delete enhanced.benefits.childMedicaid;
+        // The note must not list children's Medicaid as something the family receives.
+        if (household.baselineNote) {
+          enhanced.baselineNote = household.baselineNote.replace(
+            "What they receive flows through their citizen children: their share of CalFresh, children\u2019s Medicaid, school meals, and WIC.",
+            "What they receive flows through their citizen children: their share of CalFresh, school meals and WIC.");
+        }
       }
 
       // Merge annual credits
