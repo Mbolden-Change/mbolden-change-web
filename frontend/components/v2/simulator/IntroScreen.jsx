@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import classNames from 'classnames'
 import { Eyebrow, RiseWords, SimButton, StabilityBar, prefersReducedMotion, stabilityBand } from './ui'
 import styles from './Simulator.module.scss'
@@ -11,7 +11,8 @@ import styles from './Simulator.module.scss'
 const CUTS = [['SNAP', '−$202/mo'], ['Medicaid', '−$263/mo'], ['Housing', 'Cut']]
 const TARGETS = [100, 74, 52, 38, 18]
 
-function useDrainLoop() {
+// The loop's timer runs only while the meter is on screen and the tab is visible.
+function useDrainLoop(ref) {
   const [state, setState] = useState({ pct: 38, step: 3 })
   useEffect(() => {
     if (prefersReducedMotion()) return
@@ -19,7 +20,7 @@ function useDrainLoop() {
     let i = 0
     let hold = 0
     setState({ pct, step: 0 })
-    const timer = setInterval(() => {
+    const tick = () => {
       const target = TARGETS[Math.min(i, TARGETS.length - 1)]
       if (pct > target) {
         pct -= 1
@@ -36,17 +37,42 @@ function useDrainLoop() {
         return
       }
       setState({ pct, step: i })
-    }, 45)
-    return () => clearInterval(timer)
-  }, [])
+    }
+    let timer = null
+    let onScreen = true
+    const sync = () => {
+      const run = onScreen && !document.hidden
+      if (run && timer === null) timer = setInterval(tick, 45)
+      if (!run && timer !== null) {
+        clearInterval(timer)
+        timer = null
+      }
+    }
+    let observer = null
+    if (ref.current && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver((entries) => {
+        onScreen = entries[entries.length - 1].isIntersecting
+        sync()
+      })
+      observer.observe(ref.current)
+    }
+    document.addEventListener('visibilitychange', sync)
+    sync()
+    return () => {
+      if (timer !== null) clearInterval(timer)
+      if (observer) observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [ref])
   return state
 }
 
 function DemoMeter() {
-  const DEMO = { ...useDrainLoop(), cuts: CUTS }
+  const ref = useRef(null)
+  const DEMO = { ...useDrainLoop(ref), cuts: CUTS }
   const band = stabilityBand(DEMO.pct)
   return (
-    <div className={styles.demo} aria-hidden="true" data-sim-ignore>
+    <div ref={ref} className={styles.demo} aria-hidden="true" data-sim-ignore>
       <div className={styles.demoHead}>
         <span className={styles.demoLabel}>Household stability</span>
         <span className={styles.demoPct}>{DEMO.pct}%</span>

@@ -131,22 +131,58 @@ async function loadModel() {
     check(`${id}: members = adults + children`, h.members, want.adults + want.children);
   }
 
-  console.log('\n== California answers that are now reachable (C-08) ==');
-  // Expected values are the spec's table; the Medi-Cal default is "whole family enrolled".
+  console.log('\n== The Medi-Cal question: unanswered, whole family, children only, no one enrolled ==');
+  // "No one enrolled" means no child is enrolled either (Minh, December 2026): the
+  // answer removes the Ramirez family's children's Medicaid row, as it already removed
+  // the Chen family's coverage. Unanswered is the same as "whole family enrolled".
+  const mediCal = (id, rid, answer) => M.applyCALayer(hh(id), ca(rid), answer ? { medicalEnrolledPreFreeze: answer } : {});
+  const without = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
   for (const rid of ['ca-bay-area', 'ca-central-valley']) {
-    const chen = (answer) => M.applyCALayer(hh('undocumented'), ca(rid), answer ? { medicalEnrolledPreFreeze: answer } : {});
-    check(`Chen x ${rid}: whole family enrolled, Medi-Cal expansion`, chen('all').benefits.medicalExpansion, 1500);
-    check(`Chen x ${rid}: unanswered is the same as whole family`, chen(null).benefits, chen('all').benefits);
-    check(`Chen x ${rid}: children only, Medi-Cal expansion`, chen('children-only').benefits.medicalExpansion, 600);
-    check(`Chen x ${rid}: no one enrolled, no Medi-Cal expansion row`, 'medicalExpansion' in chen('none').benefits, false);
+    // Chen: no federal rows for health coverage; the California row carries it.
+    const chenRows = (answer) => mediCal('undocumented', rid, answer).benefits;
+    check(`Chen x ${rid}: unanswered`, chenRows(null), { schoolLunch: 65, wic: 75, medicalExpansion: 1500, careDiscount: 55 });
+    check(`Chen x ${rid}: whole family enrolled`, chenRows('all'), { schoolLunch: 65, wic: 75, medicalExpansion: 1500, careDiscount: 55 });
+    check(`Chen x ${rid}: children only`, chenRows('children-only'), { schoolLunch: 65, wic: 75, medicalExpansion: 600, careDiscount: 55 });
+    check(`Chen x ${rid}: no one enrolled`, chenRows('none'), { schoolLunch: 65, wic: 75, careDiscount: 55 });
 
+    // Ramirez: children's Medicaid is the federal row; the California row is the parents' coverage.
+    const grant = rid === 'ca-bay-area' ? 924 : 950;
+    const base = { snap: 808, childMedicaid: 900, schoolLunch: 130, wic: 75, careDiscount: 55, caChildcare: 350 };
+    const rzRows = (answer) => mediCal('mixed-status', rid, answer).benefits;
+    check(`Ramirez x ${rid}: unanswered`, rzRows(null), { snap: 808, childMedicaid: 900, schoolLunch: 130, wic: 75, medicalExpansion: 900, careDiscount: 55, caChildcare: 350 });
+    check(`Ramirez x ${rid}: whole family enrolled`, rzRows('all'), { snap: 808, childMedicaid: 900, schoolLunch: 130, wic: 75, medicalExpansion: 900, careDiscount: 55, caChildcare: 350 });
+    check(`Ramirez x ${rid}: children only`, rzRows('children-only'), base);
+    check(`Ramirez x ${rid}: no one enrolled`, rzRows('none'), without(base, 'childMedicaid'));
+    check(`Ramirez x ${rid}: children only and no one enrolled differ by exactly the children's coverage`, without(rzRows('children-only'), 'childMedicaid'), rzRows('none'));
+    for (const answer of [null, 'all', 'children-only', 'none']) {
+      const e = mediCal('mixed-status', rid, answer);
+      // Cash support, the tax credits and the unclaimed CalWORKs grant do not depend on the answer.
+      check(`Ramirez x ${rid}, ${answer || 'unanswered'}: cash support, CalEITC, unclaimed CalWORKs`, [M.getCashBenefitTotal(e.benefits), e.caAnnualCredits.caleitc, e.calworksUnclaimed.amount], [1213, mediCal('mixed-status', rid, 'all').caAnnualCredits.caleitc, grant]);
+    }
+    // With no health coverage row left, the Medicaid rounds do not apply, as for any household without one.
+    const medicaidCap = M.POLICY_ROUNDS.find((r) => r.id === 'medicaid-cap');
+    check(`Ramirez x ${rid}: the Medicaid cuts round applies unless no one is enrolled`, [null, 'all', 'children-only', 'none'].map((a) => medicaidCap.appliesTo(mediCal('mixed-status', rid, a))), [true, true, true, false]);
+    check(`Chen x ${rid}: the Medicaid cuts round never applies`, [null, 'all', 'children-only', 'none'].map((a) => medicaidCap.appliesTo(mediCal('undocumented', rid, a))), [false, false, false, false]);
+  }
+  check('the answer does not change the preset itself', hh('mixed-status').benefits.childMedicaid, 900);
+  // The household intro's note lists children's Medicaid for every answer except "no one enrolled".
+  const WITH = 'What they receive flows through their citizen children: their share of CalFresh, children\u2019s Medicaid, school meals, and WIC.';
+  const WITHOUT = 'What they receive flows through their citizen children: their share of CalFresh, school meals and WIC.';
+  for (const rid of ['ca-bay-area', 'ca-central-valley']) {
+    const notes = [null, 'all', 'children-only', 'none'].map((a) => mediCal('mixed-status', rid, a).baselineNote);
+    check(`Ramirez x ${rid}: the note's sentence by answer`, notes.map((n) => [n.includes(WITH), n.includes(WITHOUT)]), [[true, false], [true, false], [true, false], [false, true]]);
+    check(`Ramirez x ${rid}: nothing else in the note changes`, notes[3].replace(WITHOUT, WITH), notes[0]);
+    check(`Chen x ${rid}: the note does not change`, mediCal('undocumented', rid, 'none').baselineNote, hh('undocumented').baselineNote);
+  }
+  check('the preset note itself is unchanged', hh('mixed-status').baselineNote.includes(WITH), true);
+  // Other households are not asked the question; an answer leaves their rows alone.
+  for (const id of ['single-mom', 'elderly-couple', 'working-family', 'middle-class']) {
+    check(`${id}: "none" changes nothing`, mediCal(id, 'ca-bay-area', 'none').benefits, mediCal(id, 'ca-bay-area', null).benefits);
+  }
+
+  console.log('\n== The CalWORKs question (C-08) ==');
+  for (const rid of ['ca-bay-area', 'ca-central-valley']) {
     const rz = (opts) => M.applyCALayer(hh('mixed-status'), ca(rid), opts);
-    check(`Ramirez x ${rid}: whole family enrolled, Medi-Cal expansion and children's Medicaid`, [rz({ medicalEnrolledPreFreeze: 'all' }).benefits.medicalExpansion, rz({ medicalEnrolledPreFreeze: 'all' }).benefits.childMedicaid], [900, 900]);
-    const kids = rz({ medicalEnrolledPreFreeze: 'children-only' });
-    check(`Ramirez x ${rid}: children only, no Medi-Cal expansion row, children's Medicaid stays`, ['medicalExpansion' in kids.benefits, kids.benefits.childMedicaid], [false, 900]);
-    // Today "children only" and "no one enrolled" give the Ramirez family the same rows.
-    check(`Ramirez x ${rid}: children only and no one enrolled give the same benefit rows`, kids.benefits, rz({ medicalEnrolledPreFreeze: 'none' }).benefits);
-
     const grant = rid === 'ca-bay-area' ? 924 : 950;
     const yes = rz({ calworksApplied: true });
     check(`Ramirez x ${rid}: CalWORKs applied, grant counted as cash support`, [yes.benefits.tanf, M.getCashBenefitTotal(yes.benefits), yes.calworksUnclaimed], [grant, 1213 + grant, undefined]);

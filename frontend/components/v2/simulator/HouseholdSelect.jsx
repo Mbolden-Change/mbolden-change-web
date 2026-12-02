@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import classNames from 'classnames'
 import { HOUSEHOLDS, getCashBenefitTotal, getExpenseTotal, formatMoney } from '@/lib/simulator/model'
-import HouseholdBuilder from './HouseholdBuilder'
-import { Eyebrow, Icon, RiseWords, StabilityBar, stabilityBand, useFocusHeading } from './ui'
+import { Eyebrow, Icon, RiseWords, StabilityBar, stabilityBand, useFocusHeading, useOnDemand } from './ui'
 import styles from './Simulator.module.scss'
+
+// Build Your Own is downloaded when its card is on screen.
+export const loadHouseholdBuilder = () => import('./HouseholdBuilder')
 
 /** Teal title band used by the household list, region step and household intro. */
 export function TealBand({ eyebrow, title, children, as: Tag = 'h1' }) {
@@ -71,7 +73,10 @@ export default function HouseholdSelect({ onSelect, showBuilder }) {
   // Leaving the builder (Cancel) returns focus to this screen's heading.
   useFocusHeading([building])
 
+  const HouseholdBuilder = useOnDemand(loadHouseholdBuilder, showBuilder)
+
   if (building) {
+    if (!HouseholdBuilder) return <div className={classNames(styles.screenLoading, styles.screenLoadingTeal)} aria-busy="true" />
     return <HouseholdBuilder onComplete={onSelect} onCancel={() => setBuilding(false)} />
   }
 

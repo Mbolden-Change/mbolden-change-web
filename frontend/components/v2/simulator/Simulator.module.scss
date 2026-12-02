@@ -2353,7 +2353,16 @@ div.action {
   max-width: 50rem;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--brand-black) !important;
+  color: var(--brand-black);
+}
+
+// The heading only gives the toggle its place in the outline; it adds no style.
+.sources .sourcesHeading {
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+  text-wrap: inherit;
 }
 
 .sourcesToggle {
@@ -2387,11 +2396,27 @@ div.action {
     margin-top: 0.5rem;
   }
 
-  div > p:first-child {
-    margin-bottom: 0.25rem;
+  // Each part's heading, set like the paragraph it used to be.
+  div > h3 {
+    margin: 0 0 0.5rem;
+    font-family: inherit;
     font-weight: 700;
     font-size: 0.9375rem;
+    line-height: inherit;
+    letter-spacing: normal;
+    text-wrap: pretty;
   }
+}
+
+// Shown only if a screen that is downloaded on demand hasn't arrived yet: it
+// holds the page's height in the next screen's top color, so nothing jumps.
+.screenLoading {
+  min-height: 100vh;
+  background: var(--brand-black);
+}
+
+.screenLoadingTeal {
+  background: var(--brand-aqua-teal);
 }
 
 // ── Motion (PR B) ─────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import classNames from 'classnames'
 import {
   REGIONS,
@@ -107,33 +107,46 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
       useFocusHeading([step], { onMount: true });
       useEffect(() => { window.scrollTo(0, 0); }, [step]);
 
-      const rawExpenses = estimateExpenses(config.adults, config.children, config.children > 0, config.fullyUndocumented);
-      const preRegionExpenses = config.customExpenses || (config.region ? adjustExpenses(rawExpenses, config.region) : rawExpenses);
-      const eligibility = calculateEligibility(
-        config.income,
-        config.adults,
-        config.children,
-        config.childrenAges.map(a => a === "under5" ? 3 : a === "5-12" ? 9 : 15),
-        config.mixedStatus,
-        config.adultsOver65 || 0,
-        {
-          incomeSource: config.incomeSource || "employment",
-          childcareCost: preRegionExpenses.childcare || 0,
-          housingCost: preRegionExpenses.housing || 0,
-          medicalCost: (preRegionExpenses.healthcare || 0) + (preRegionExpenses.medications || 0),
-          fullyUndocumented: config.fullyUndocumented || false,
-        }
-      );
+      // The model's inputs. The household name is not one of them, so typing a
+      // name does not recompute expenses or eligibility.
+      const { adults, children, childrenAges, income, mixedStatus, fullyUndocumented, adultsOver65, incomeSource, hasDisabledChild, region, customExpenses } = config;
 
-      // Disability waiver: children with disabilities qualify for Medicaid regardless of family income
-      // Models Katie Beckett / TEFRA waiver pathway — evaluates child's disability, not family income
-      if (config.hasDisabledChild && config.children > 0) {
-        const waiverValue = config.children * 600;
-        if (!eligibility.medicaid.eligible || eligibility.medicaid.default === 0) {
-          // No existing Medicaid — add childMedicaid via disability waiver
-          eligibility.childMedicaid = { eligible: true, default: waiverValue, min: 0, max: waiverValue, note: "Qualifies through disability waiver (Katie Beckett/TEFRA) — evaluates child's disability, not family income" };
+      const rawExpenses = useMemo(
+        () => estimateExpenses(adults, children, children > 0, fullyUndocumented),
+        [adults, children, fullyUndocumented],
+      );
+      const preRegionExpenses = useMemo(
+        () => customExpenses || (region ? adjustExpenses(rawExpenses, region) : rawExpenses),
+        [customExpenses, region, rawExpenses],
+      );
+      const eligibility = useMemo(() => {
+        const eligibility = calculateEligibility(
+          income,
+          adults,
+          children,
+          childrenAges.map(a => a === "under5" ? 3 : a === "5-12" ? 9 : 15),
+          mixedStatus,
+          adultsOver65 || 0,
+          {
+            incomeSource: incomeSource || "employment",
+            childcareCost: preRegionExpenses.childcare || 0,
+            housingCost: preRegionExpenses.housing || 0,
+            medicalCost: (preRegionExpenses.healthcare || 0) + (preRegionExpenses.medications || 0),
+            fullyUndocumented: fullyUndocumented || false,
+          }
+        );
+
+        // Disability waiver: children with disabilities qualify for Medicaid regardless of family income
+        // Models Katie Beckett / TEFRA waiver pathway — evaluates child's disability, not family income
+        if (hasDisabledChild && children > 0) {
+          const waiverValue = children * 600;
+          if (!eligibility.medicaid.eligible || eligibility.medicaid.default === 0) {
+            // No existing Medicaid — add childMedicaid via disability waiver
+            eligibility.childMedicaid = { eligible: true, default: waiverValue, min: 0, max: waiverValue, note: "Qualifies through disability waiver (Katie Beckett/TEFRA) — evaluates child's disability, not family income" };
+          }
         }
-      }
+        return eligibility;
+      }, [income, adults, children, childrenAges, mixedStatus, adultsOver65, incomeSource, fullyUndocumented, hasDisabledChild, preRegionExpenses]);
 
       const baseExpenses = preRegionExpenses;
       const cashBenefits = Object.entries(eligibility).reduce((sum, [key, val]) => {
@@ -216,10 +229,11 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
         onComplete(household);
       };
 
+  // Each step's content is a function, so only the step on screen is built.
   let steps = [
     {
       title: 'Tell us about your family',
-      content: (
+      content: () => (
         <div className={styles.fields}>
           <Field label="Household name" htmlFor="sim-hh-name">
             <input
@@ -414,7 +428,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     },
     {
       title: "Here's what your family likely qualifies for",
-      content: (
+      content: () => (
         <div className={styles.stack}>
           {Object.entries(eligibility)
             .filter(([key]) => key !== 'ctc' && key !== 'eitc')
@@ -473,7 +487,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     },
     {
       title: 'Where does this family live?',
-      content: (
+      content: () => (
         <div className={styles.stack}>
           <p>
             Cost of living shapes this family's financial reality. Select a region to set realistic expense estimates — you
@@ -531,7 +545,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     },
     {
       title: 'Monthly expenses',
-      content: (
+      content: () => (
         <div className={styles.stack}>
           <p>
             {config.region && config.region.id !== 'national-avg'
@@ -568,7 +582,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     },
     {
       title: 'Review and start',
-      content: (
+      content: () => (
         <div className={styles.stack}>
           <dl className={styles.review}>
             <div>
@@ -627,7 +641,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     // Replace remaining steps with just the awareness gate
     steps.splice(2, steps.length - 2, {
       title: 'About this household',
-      content: (
+      content: () => (
         <div className={styles.stableBox}>
           <div className={styles.stableHead}>
             <span className={styles.eligYes} aria-hidden="true">
@@ -693,7 +707,7 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
       </TealBand>
       <section className={styles.cream}>
         <div className={classNames(styles.wrap, styles.builderWrap)}>
-          <div className={styles.panel} data-sim="builder-step">{currentStep.content}</div>
+          <div className={styles.panel} data-sim="builder-step">{currentStep.content()}</div>
           <div className={styles.navRow}>
             {step > 1 && (
               <SimButton tone="white" icon="arrowLeft" iconFirst onClick={() => setStep(step - 1)}>

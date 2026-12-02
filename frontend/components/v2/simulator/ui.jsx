@@ -21,7 +21,9 @@ export function useCountTo(value, { from = value, duration = 1400 } = {}) {
 
   useEffect(() => {
     const start = shownRef.current
+    // Many animation frames round to the same number: only a new value re-renders.
     const set = (v) => {
+      if (v === shownRef.current) return
       shownRef.current = v
       setShown(v)
     }
@@ -45,6 +47,42 @@ export function useCountTo(value, { from = value, duration = 1400 } = {}) {
   }, [value, duration])
 
   return [shown, shown !== value]
+}
+
+// Screens a first-time visitor doesn't need to start (Build Your Own, the
+// results screen with Sources) are downloaded on demand. Each is fetched a
+// screen ahead of when it is shown and kept here, so it renders at once, with
+// no blank frame, when its moment comes.
+const loaded = new Map()
+const loading = new Map()
+function fetchScreen(loader) {
+  if (!loading.has(loader)) {
+    loading.set(
+      loader,
+      loader().then((mod) => {
+        loaded.set(loader, mod.default)
+        return mod.default
+      }),
+    )
+  }
+  return loading.get(loader)
+}
+
+/**
+ * The component `loader` imports, or null until it has arrived. Fetching
+ * starts once `when` is true. `loader` must be a stable function.
+ */
+export function useOnDemand(loader, when) {
+  const [Component, setComponent] = useState(() => loaded.get(loader) || null)
+  useEffect(() => {
+    if (!when || Component) return
+    let live = true
+    fetchScreen(loader).then((C) => live && setComponent(() => C), () => {})
+    return () => {
+      live = false
+    }
+  }, [loader, when, Component])
+  return Component
 }
 
 // Line icons (24px grid, 2px stroke).

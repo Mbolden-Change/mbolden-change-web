@@ -412,7 +412,7 @@ import { EngineAdapter } from './adapter.js';
     // Defines how CA state programs buffer federal policy round impacts.
     // Three tiers:
     //   "full"      — benefit key(s) fully protected from cut, tradeoff area(s) removed
-    //   "partial"   — cut percentage reduced for specific keys, tradeoff areas may remain
+    //   "partial"   — cut applies in full; a callout names the state program that offsets part of it
     //   "narrative" — cut applies normally, but CA buffer callout explains state context
     // Only active when caState === true on the household.
 
@@ -428,7 +428,6 @@ import { EngineAdapter } from './adapter.js';
         level: "partial",
         protectedKeys: [],
         removedAreas: [],
-        reducedCutKeys: {},
         callout: "California's CARE/FERA program provides a 32.5% utility discount that partially offsets LIHEAP cuts, but housing assistance cuts still apply in full.",
         // CARE offset is narrative here — the actual LIHEAP key cut still applies,
         // but the existing caBenefits.careDiscount provides separate ongoing value
@@ -437,14 +436,12 @@ import { EngineAdapter } from './adapter.js';
         level: "partial",
         protectedKeys: [],
         removedAreas: [],
-        reducedCutKeys: {},
         callout: "California's CARE/FERA program provides a 32.5% discount on electricity bills — a separate state-funded program that partially offsets the loss of federal LIHEAP assistance.",
       },
       "oaa-nutrition": {
         level: "partial",
         protectedKeys: [],
         removedAreas: [],
-        reducedCutKeys: {},
         callout: "California's CARE/FERA utility discount partially offsets LIHEAP cuts. Meals on Wheels funding remains vulnerable to federal OAA cuts.",
       },
       "tanf-cut": {
@@ -578,22 +575,6 @@ import { EngineAdapter } from './adapter.js';
       { id: "ca-central-valley", name: "Central Valley", example: "Fresno, Bakersfield, Stockton, Modesto", housingMult: 0.85, otherMult: 0.93, incomeMult: 1.10, calworksRegion: 2 },
       { id: "ca-inland-empire", name: "Inland Empire", example: "Riverside, San Bernardino", housingMult: 1.15, otherMult: 1.02, incomeMult: 1.15, calworksRegion: 2 },
     ];
-
-    // CalWORKs Maximum Aid Payment (MAP), NON-EXEMPT — effective Oct 1, 2026
-    // (CDSS ACL 26-66; +1.8% per AB 152). REFERENCE ONLY — grant math now runs through the
-    // embedded engine (EngineAdapter.calworks), which also holds the exempt tables.
-    const CALWORKS_MAP = {
-      1: { 1: 747, 2: 947, 3: 1196, 4: 1441, 5: 1689, 6: 1936, 7: 2184, 8: 2432 },
-      2: { 1: 708, 2: 900, 3: 1135, 4: 1370, 5: 1606, 6: 1841, 7: 2076, 8: 2312 },
-    };
-
-    // CalEITC maximum credits by qualifying children (TY2025, FTB: $302/$2,016/$3,339/$3,756)
-    // Income limit: $32,900. REFERENCE ONLY — credit amounts come from the embedded
-    // FTB 3514 lookup table via EngineAdapter.caleitcYctc. ITIN filers ARE eligible.
-    const CALEITC_MAX = { 0: 302, 1: 2016, 2: 3339, 3: 3756 };
-
-    // Young Child Tax Credit: $1,189 per return if child under 6 and CalEITC-eligible
-    const YCTC_MAX = 1189;
 
     // CARE utility discount: 32.5% off electric bills
     // Income limits: CPUC schedule effective June 1, 2026 through May 31, 2027
@@ -732,12 +713,10 @@ import { EngineAdapter } from './adapter.js';
       let eitcBenefit = 0;
       if (eitcEligible) {
         const eitcPhaseInRate = { 0: 0.0765, 1: 0.34, 2: 0.40, 3: 0.45 };
-        const eitcEarnedIncomeAmt = { 0: 8490, 1: 12730, 2: 17880, 3: 17880 };
         const eitcPhaseoutStart = { 0: 10620, 1: 23350, 2: 23350, 3: 23350 };
         const eitcPhaseoutRate = { 0: 0.0765, 1: 0.1598, 2: 0.2106, 3: 0.2106 };
         const childKey = Math.min(children, 3);
         const piRate = eitcPhaseInRate[childKey] || 0.45;
-        const earnedAmt = eitcEarnedIncomeAmt[childKey] || 17880;
         const startPt = (eitcPhaseoutStart[childKey] || 23350) + mfjAdj;
         const rate = eitcPhaseoutRate[childKey] || 0.2106;
         // Phase-in: credit ramps up from $0 to max as income rises to earned income amount
@@ -860,7 +839,6 @@ import { EngineAdapter } from './adapter.js';
       // In CA, even undocumented adults can get Medi-Cal (unlike federal Medicaid)
       const medicalAdultEligible = income <= medicalAdultLimit; // No immigration status check!
       const medicalChildEligible = children > 0 && income <= medicalChildLimit;
-      const medicalEligible = medicalAdultEligible || medicalChildEligible;
       // Calculate the ADDITIONAL coverage CA provides beyond federal Medicaid
       const federalMedicaidValue = (federalResult && federalResult.medicaid) ? federalResult.medicaid.default : 0;
       const fullMedicalValue = (medicalAdultEligible ? adults * 450 : 0) + (medicalChildEligible ? children * 300 : 0);
@@ -893,8 +871,6 @@ import { EngineAdapter } from './adapter.js';
       const calCredits = EngineAdapter.caleitcYctc({ annualEarned: caEarnedAnnual, agi: annualIncome, children, childrenAges });
       const caleitcEligible = annualIncome > 0 && annualIncome <= 32900;
       const caleitcAmount = calCredits.caleitc;
-      const underSixChildren = (childrenAges || []).filter(a => a < 6).length;
-      const yctcEligible = calCredits.yctc > 0;
       const yctcAmount = calCredits.yctc;
       const totalCalCredits = caleitcAmount + yctcAmount;
       result.caleitc = {
@@ -1102,6 +1078,21 @@ import { EngineAdapter } from './adapter.js';
       // Merge monthly CA benefits into household benefits
       enhanced.benefits = { ...fedBenefits, ...caBenefits };
       enhanced.caBenefits = caBenefits;
+
+      // "No one enrolled" means no child is enrolled either. Qualifying for
+      // Medicaid is not the same as having it: a family has to apply. So a
+      // mixed-status household that answers "none" has no children's Medicaid
+      // row, just as the answer removes coverage for a fully undocumented
+      // household above. Unanswered, "all" and "children-only" keep the row.
+      if (medicalEnrollment === "none" && household.mixedStatus) {
+        delete enhanced.benefits.childMedicaid;
+        // The note must not list children's Medicaid as something the family receives.
+        if (household.baselineNote) {
+          enhanced.baselineNote = household.baselineNote.replace(
+            "What they receive flows through their citizen children: their share of CalFresh, children\u2019s Medicaid, school meals, and WIC.",
+            "What they receive flows through their citizen children: their share of CalFresh, school meals and WIC.");
+        }
+      }
 
       // Merge annual credits
       enhanced.annualCredits = { ...fedCredits, ...caAnnualCredits };
@@ -1518,9 +1509,6 @@ export {
   TRADEOFF_OPTIONS,
   BENEFIT_NAMES,
   CA_SUBREGIONS,
-  CALWORKS_MAP,
-  CALEITC_MAX,
-  YCTC_MAX,
   CARE_INCOME_LIMITS,
   CAPI_INDIVIDUAL,
   CAPI_COUPLE,

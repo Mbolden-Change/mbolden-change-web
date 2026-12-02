@@ -19,6 +19,7 @@
  *   options: --workers 6  --only <substring>
  *            --motion reduce|on (default reduce; "on" waits for counting numbers to settle)
  *            --out <dir> (report.json on failure; default simulator/tests/snapshot/out)
+ *            --dir <dir> (the snapshot folder; default simulator/tests/snapshot/recorded)
  *
  * Recording (only with Minh's approval of the changed numbers and text; see
  * simulator/README.md). Never re-record to make a failing check pass.
@@ -51,7 +52,8 @@ const RECORD = args.includes('--record');
 const REPLACE = args.includes('--replace');
 const MOTION = arg('motion', 'reduce');
 const OUT = path.resolve(arg('out', path.join(__dirname, 'out')));
-const DIR = path.join(__dirname, 'recorded');
+// --dir records to, or checks against, another folder (for comparing two builds without touching the snapshot).
+const DIR = path.resolve(arg('dir', path.join(__dirname, 'recorded')));
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 

@@ -4,6 +4,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics';
 import GatewayEmailClicks from '@/components/GatewayEmailClicks';
 import FunderContactClicks from '@/components/FunderContactClicks';
 import ConsentBanner from '@/components/ConsentBanner/ConsentBanner';
+import SimulatorLinks from '@/components/v2/simulator/SimulatorLinks';
 import './globals.css';
 import './design-tokens.scss';
 import { Archivo_Narrow, Roboto } from 'next/font/google';
@@ -110,6 +111,8 @@ export default async function RootLayout({
         <GoogleAnalytics environment={gaEnvironment} />
         <GatewayEmailClicks />
         <FunderContactClicks />
+        {/* Links to /simulator load it as a document, so it gets its security policy. */}
+        <SimulatorLinks />
       </body>
     </html>
   );

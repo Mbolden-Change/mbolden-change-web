@@ -26,11 +26,12 @@ From the repo root, with the site running (`npm run build && npm start` in
 ```sh
 node simulator/tests/engine.test.js          # engine rules: 56/56
 node simulator/tests/engine-files.test.js    # the three engine files' sha256
-node simulator/tests/model.test.js           # household model, California layer, questions, CARE limits, summary: 111/111
+node simulator/tests/model.test.js           # household model, California layer, questions, CARE limits, summary: 139/139
 node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator --motion reduce
 node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator --motion on
 node simulator/tests/keyboard.js http://localhost:3000/simulator
 node simulator/tests/a11y.js http://localhost:3000/simulator
+node simulator/tests/arrival.js http://localhost:3000
 ```
 
 The snapshot test plays 232 paths through the page (every preset household in
@@ -54,6 +55,12 @@ The keyboard test plays two households with the keyboard alone and checks that
 focus lands on the heading after every screen change (and after "Previous
 round"), that each tradeoff group is one tab stop where the arrow keys move
 and select, and that confirmed options are marked `aria-disabled`.
+
+The arrival test starts on the home page and reaches the simulator through a
+link, from the search results page and by a route change with no link. Each
+time it checks that the `/simulator` document was loaded and carried the
+`content-security-policy` header, that leaving loads the next page as a
+document without the policy, and that Back and Forward work both ways.
 
 The accessibility test runs axe-core (WCAG 2.1 A and AA rules) on each screen
 of the simulator. An automated check finds some barriers, not all of them.
@@ -106,12 +113,25 @@ per file under `texts`, so a copy change shows as one small diff.
   When the header or footer starts loading something from a new host, add it
   in `next.config.ts`, or it will be blocked on `/simulator` only. The
   snapshot run will show it as a console error.
-- A policy belongs to the document it arrived with. So leaving the simulator
-  is always a full page load (`useFullPageLoadWhenLeaving` in `Simulator.jsx`);
-  otherwise the next page would inherit the policy and lose its embeds. A
-  visitor who arrives at `/simulator` from another page of the site by a
-  normal in-site link gets the page without the policy until they reload.
+- A policy belongs to the document it arrived with, so the simulator is
+  always entered and left by a full page load.
+  - Arriving: `SimulatorLinks.jsx`, rendered once in `frontend/app/layout.tsx`,
+    lets the browser follow every same-site link to `/simulator` as a normal
+    navigation. If the simulator is ever reached another way, it reloads once
+    on mount (`useDocumentLoadOnArrival` in `Simulator.jsx`).
+  - Leaving: `useFullPageLoadWhenLeaving` in `Simulator.jsx`; otherwise the
+    next page would inherit the policy and lose its embeds.
+  - `simulator/tests/arrival.js` checks both directions.
 - Preview deployments also allow Vercel's comment toolbar.
+
+## Screens loaded on demand
+
+A first-time visitor needs only the intro, the household list, the region
+step, the household intro and the rounds. Build Your Own and the results
+screen (with Sources) are separate downloads (`useOnDemand` in `ui.jsx`). Each
+is fetched a screen ahead (the results screen once a household is chosen,
+Build Your Own once a simulation is finished), so it is already there when it
+is shown and renders in the same frame, with no blank flash.
 
 ## Refreshing the numbers
 
@@ -172,8 +192,11 @@ deployed to.
   turned on for a custom household (the toggle lives on the region step, which
   custom households skip, and Start over resets it). Possible future feature:
   a California toggle in the builder.
-- For the Ramirez family, "Children only" and "No one enrolled" give the same
-  benefit rows: the children's Medicaid row is federal and stays in both.
+- "No one enrolled" means no child is enrolled either: for the Ramirez family
+  the answer removes the children's Medicaid row, and the Medicaid cuts round
+  then does not apply. "Children only" keeps the row. On "No one enrolled"
+  the household intro's note also drops children's Medicaid from the list of
+  what the family receives.
 - In California mode the run starts a few points above the household's
   baseline (the California bonus). The household intro's "Household Stability"
   callout, the "starts at NN% stability" sentence in the note under it and the

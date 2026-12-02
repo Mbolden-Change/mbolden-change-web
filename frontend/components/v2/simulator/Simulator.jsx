@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import {
   REGIONS,
   POLICY_ROUNDS,
@@ -13,15 +13,19 @@ import {
   getExpenseTotal,
 } from '@/lib/simulator/model'
 import IntroScreen from './IntroScreen'
-import HouseholdSelect from './HouseholdSelect'
+import HouseholdSelect, { loadHouseholdBuilder } from './HouseholdSelect'
 import RegionSelect from './RegionSelect'
 import HouseholdIntro from './HouseholdIntro'
 import PolicyRound from './PolicyRound'
-import ResultsScreen from './ResultsScreen'
 import PlayBar, { ScreenStrip } from './PlayBar'
-import { useFocusHeading } from './ui'
+import { useFocusHeading, useOnDemand } from './ui'
+import { isSimulatorPath } from './SimulatorLinks'
 import { gaEvent } from '@/lib/ga'
+import classNames from 'classnames'
 import styles from './Simulator.module.scss'
+
+// The results screen (with Sources) is downloaded once a household is chosen.
+const loadResultsScreen = () => import('./ResultsScreen')
 
 const STRIP_LABELS = {
   select: 'Choose a household',
@@ -56,6 +60,41 @@ function useFullPageLoadWhenLeaving() {
       }, 0)
     }
   }, [])
+}
+
+const RELOAD_KEY = 'sim-document-reload'
+
+/**
+ * True when this page was reached without loading a document at /simulator
+ * (a client-side route change), which means it has no security policy.
+ * SimulatorLinks makes in-site links load the document; this catches any other
+ * way in. False on the server and on a normal load, so hydration agrees.
+ */
+function arrivedWithoutDocument() {
+  if (typeof window === 'undefined' || !window.performance || !performance.getEntriesByType) return false
+  const entry = performance.getEntriesByType('navigation')[0]
+  if (!entry || !entry.name) return false
+  try {
+    if (isSimulatorPath(new URL(entry.name).pathname)) return false
+    // Never twice in a row: if a reload was just asked for, don't ask again.
+    const last = Number(window.sessionStorage.getItem(RELOAD_KEY) || 0)
+    return Date.now() - last > 10000
+  } catch {
+    return false
+  }
+}
+
+/** Reloads the page once, as a document, when it was reached without one. */
+function useDocumentLoadOnArrival() {
+  const [reloading] = useState(arrivedWithoutDocument)
+  useLayoutEffect(() => {
+    if (!reloading) return
+    try {
+      window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()))
+    } catch {}
+    window.location.replace(window.location.href)
+  }, [reloading])
+  return reloading
 }
 
 /**
@@ -199,8 +238,6 @@ export default function Simulator() {
       const expenseTotal = household ? getExpenseTotal(adjustedExpenses) : 0;
       const benefitTotal = household ? getCashBenefitTotal(currentBenefits) : 0;
 
-      // Sticky bar color logic
-      const stickyBarColor = qualityScore > 50 ? '#0091AD' : qualityScore > 25 ? '#FB923C' : '#EF4444';
       const showStickyBar = screen === "round" && household;
 
   // Marks the page interactive once React has hydrated (tests wait for it).
@@ -208,6 +245,11 @@ export default function Simulator() {
   useEffect(() => setReady(true), [])
 
   useFullPageLoadWhenLeaving()
+  const reloading = useDocumentLoadOnArrival()
+
+  const ResultsScreen = useOnDemand(loadResultsScreen, screen !== 'intro' && screen !== 'select')
+  // Build Your Own appears after one finished simulation; fetch it then.
+  useOnDemand(loadHouseholdBuilder, hasCompletedSim)
 
   // On every screen change, and whenever the round changes (forward or back),
   // focus moves to the new screen's heading.
@@ -218,6 +260,9 @@ export default function Simulator() {
   useEffect(() => {
     if (screen === 'results') gaEvent('simulator_complete')
   }, [screen])
+
+  // Reached without a document load: hold the intro's black while the page reloads.
+  if (reloading) return <main className={classNames(styles.sim, styles.screenLoading)} aria-busy="true" />
 
   return (
     <main className={styles.sim} data-sim-root data-screen={screen} data-ready={ready || undefined}>
@@ -266,7 +311,8 @@ export default function Simulator() {
           live={{ support: benefitTotal, balance: household.monthlyIncome + benefitTotal - expenseTotal, score: qualityScore }}
         />
       )}
-      {screen === 'results' && household && (
+      {screen === 'results' && household && !ResultsScreen && <div className={styles.screenLoading} aria-busy="true" />}
+      {screen === 'results' && household && ResultsScreen && (
         <ResultsScreen
           household={household}
           region={region}
