@@ -2361,6 +2361,7 @@ div.action {
   margin: 0;
   font: inherit;
   line-height: inherit;
+  letter-spacing: normal;
   text-wrap: inherit;
 }
 
@@ -2402,7 +2403,8 @@ div.action {
     font-weight: 700;
     font-size: 0.9375rem;
     line-height: inherit;
-    text-wrap: inherit;
+    letter-spacing: normal;
+    text-wrap: pretty;
   }
 }
 

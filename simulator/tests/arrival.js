@@ -32,9 +32,11 @@ const { stubAnalytics } = require('./equality/drivers');
 const origin = (process.argv[2] || 'http://localhost:3000').replace(/\/simulator\/?$/, '').replace(/\/$/, '');
 const SIM = '/simulator';
 // Pages that link to the simulator, tried in order when the start page has no link itself.
-const LINKING_PAGES = ['/what-were-tackling', '/resources'];
+// (A link that opens a new tab always loads a document, so only same-tab links are followed here.)
+const LINKING_PAGES = ['/resources', '/what-were-tackling'];
 
 let failed = 0;
+let step = 'start'; // what the test was waiting for, for the error message
 const ok = (name, pass, detail = '') => {
   if (!pass) failed++;
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`);
@@ -64,9 +66,11 @@ async function session(browser) {
   return { ctx, page, log };
 }
 
-const simulatorReady = (page) => page.waitForSelector('[data-sim-root][data-ready]', { timeout: 30000 });
+/** Waits until the address bar shows `pathname`, whether or not a document was loaded to get there. */
+const atPath = (page, pathname) => (step = `waiting for the address ${pathname}`) && page.waitForFunction((want) => window.location.pathname.replace(/\/$/, '') === want.replace(/\/$/, ''), pathname, { timeout: 30000 });
+const simulatorReady = (page) => (step = 'waiting for the simulator to be ready') && page.waitForSelector('[data-sim-root][data-ready]', { timeout: 30000 });
 const simDocs = (log) => log.documents.filter((d) => d.path.replace(/\/$/, '') === SIM);
-const simLink = (page) => page.locator(`a[href="${SIM}"]:visible, a[href="${origin}${SIM}"]:visible`).first();
+const simLink = (page) => page.locator(`a[href="${SIM}"]:not([target="_blank"]):visible, a[href="${origin}${SIM}"]:not([target="_blank"]):visible`).first();
 
 async function main() {
   const browser = await chromium.launch();
@@ -80,10 +84,10 @@ async function main() {
     if (!(await simLink(page).count())) {
       // The home page has no link to the simulator: move within the site (no document load) to a page that has one.
       for (const p of LINKING_PAGES) {
-        const nav = page.locator(`a[href="${p}"]`).first();
+        const nav = page.locator(`a[href="${p}"]:visible`).first();
         if (!(await nav.count())) continue;
-        await nav.evaluate((a) => a.click());
-        await page.waitForURL((u) => u.pathname === p, { timeout: 20000 });
+        await nav.click();
+        await atPath(page, p);
         await page.waitForSelector(`a[href="${SIM}"]`, { timeout: 20000 }).catch(() => {});
         if (await simLink(page).count()) {
           from = `/ then ${p} (moved there without a document load: ${!log.documents.some((d) => d.path === p)})`;
@@ -98,7 +102,7 @@ async function main() {
       const viewsBefore = log.pageViews.length;
       await link.scrollIntoViewIfNeeded();
       await link.click();
-      await page.waitForURL((u) => u.pathname === SIM, { timeout: 30000 });
+      await atPath(page, SIM);
       await simulatorReady(page);
       await page.waitForTimeout(4000);
       const docs = simDocs(log);
@@ -112,7 +116,7 @@ async function main() {
       // 4. Leaving loads the next page as a document without the policy.
       const before = log.documents.length;
       await page.locator('header a[aria-label="Home"]').first().click();
-      await page.waitForURL((u) => u.pathname === '/', { timeout: 30000 });
+      await atPath(page, '/');
       await page.waitForLoadState('load');
       const left = log.documents.slice(before);
       ok('leaving: the next page was loaded as a document', left.length === 1 && left[0].path === '/', JSON.stringify(left.map((d) => d.path)));
@@ -145,7 +149,7 @@ async function main() {
     if (!found) console.log('note the simulator is not listed on the search results page, so that arrival was not tested');
     else {
       await page.locator(`#main-content a[href="${SIM}"]`).first().click();
-      await page.waitForURL((u) => u.pathname === SIM, { timeout: 30000 });
+      await atPath(page, SIM);
       await simulatorReady(page);
       const docs = simDocs(log);
       ok('search results arrival: the /simulator document was requested with the policy', docs.length === 1 && !!docs[0].csp, `${docs.length} document load(s)`);
@@ -154,7 +158,7 @@ async function main() {
       await page.waitForTimeout(1200);
       await page.keyboard.type('simulator');
       await page.keyboard.press('Enter');
-      await page.waitForURL((u) => u.pathname === '/search', { timeout: 30000 });
+      await atPath(page, '/search');
       await page.waitForLoadState('load');
       await page.waitForTimeout(2500);
       const last = log.documents[log.documents.length - 1];
@@ -180,7 +184,7 @@ async function main() {
     }, SIM);
     if (!pushed) console.log('note could not trigger a route change without a link on this build, so the reload fallback was not tested');
     else {
-      await page.waitForURL((u) => u.pathname === SIM, { timeout: 30000 });
+      await atPath(page, SIM);
       await simulatorReady(page);
       await page.waitForTimeout(5000);
       const docs = simDocs(log);
@@ -204,6 +208,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error('FAIL', e.message);
+  console.error(`FAIL while ${step}: ${e.message.split('\n')[0]}`);
   process.exit(1);
 });
