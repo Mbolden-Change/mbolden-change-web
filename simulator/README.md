@@ -176,8 +176,8 @@ deployed to.
   benefit rows: the children's Medicaid row is federal and stays in both.
 - In California mode the run starts a few points above the household's
   baseline (the California bonus). The household intro's "Household Stability"
-  callout and the results chart both show that starting score. The note under
-  the callout is the household's own text and still names the baseline (for
-  example "starts at 50% stability").
+  callout, the "starts at NN% stability" sentence in the note under it and the
+  results chart all show that starting score. The Ramirez family's note has no
+  such sentence.
 - Each trajectory point is the stability score at the start of that round (it
   is recorded before the round's penalty).

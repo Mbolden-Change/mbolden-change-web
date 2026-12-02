@@ -36,6 +36,11 @@ export default function HouseholdIntro({ household, adjustedExpenses, region, st
   // baseline (the California bonus). The callout shows that starting score,
   // the same one the results chart starts from.
   const shownStability = household.caState && startScore != null ? Math.round(startScore) : household.baselineQuality
+  // The note's "starts at NN% stability" sentence names the same score. Nothing else in the note changes.
+  const baselineNote =
+    household.caState && household.baselineNote
+      ? household.baselineNote.replace(/starts at \d+% stability/, `starts at ${shownStability}% stability`)
+      : household.baselineNote
   const [detailOpen, setDetailOpen] = useState(false)
 
   return (
@@ -69,7 +74,7 @@ export default function HouseholdIntro({ household, adjustedExpenses, region, st
 
           {household.baselineNote && (
             <Callout icon="alert" tone="yellow" title={`Household Stability: ${shownStability}%`}>
-              <p>{household.baselineNote}</p>
+              <p>{baselineNote}</p>
               <ul className={styles.inlineScale}>
                 <li>75%+ = cushion to absorb shocks</li>
                 <li>50% = managing, but one emergency from crisis</li>
