@@ -253,6 +253,53 @@ async function loadModel() {
   check('Maria, Bay Area: baselineQuality and starting score', [mariaCA.baselineQuality, startScore], [50, 56]);
   check('summary prints the starting score', [mariaHtml.includes('>56%</div><div class="lbl">Starting stability'), mariaHtml.includes('>50%</div><div class="lbl">Starting stability')], [true, false]);
 
+  console.log('\n== Starting score: uninsured children start 8 points lower (California mode only) ==');
+  // Minh, December 2, 2026. The penalty must stay equal to the "skip preventive care
+  // and checkups" tradeoff: if either one changes, this fails.
+  const skipCheckups = M.TRADEOFF_OPTIONS.healthcare.find((o) => o.id === 'skip-checkups');
+  check('the penalty equals the skip-checkups tradeoff (severity x 4)', M.UNINSURED_CHILDREN_PENALTY, skipCheckups.severity * 4);
+  check('the penalty is 8', [M.UNINSURED_CHILDREN_PENALTY, skipCheckups.severity], [8, 2]);
+  const caLayer = (id, rid, answer, calworks) => M.applyCALayer(hh(id), ca(rid), { ...(answer ? { medicalEnrolledPreFreeze: answer } : {}), ...(calworks != null ? { calworksApplied: calworks } : {}) });
+  const start = (id, rid, answer, calworks) => M.calculateStartingScore(caLayer(id, rid, answer, calworks), true);
+  // [Medi-Cal answer, CalWORKs answer (undefined = unanswered), starting score], by hand:
+  //   Ramirez baseline 31, Chen baseline 28, plus 2 for each California row above $0.
+  const ramirezStarts = [
+    ['none', undefined, 29], ['none', false, 29], ['none', true, 31],
+    ['children-only', undefined, 37], ['children-only', false, 37], ['children-only', true, 39],
+    ['all', undefined, 39], ['all', false, 39], ['all', true, 41],
+    [null, undefined, 39],
+  ];
+  const chenStarts = [['none', 22], ['children-only', 32], ['all', 32], [null, 32]];
+  const calworksLabel = (c) => (c === true ? 'applied' : c === false ? 'not applied' : 'unanswered');
+  for (const rid of ['ca-bay-area', 'ca-central-valley']) {
+    for (const [answer, calworks, want] of ramirezStarts) {
+      check(`Ramirez x ${rid}: Medi-Cal ${answer || 'unanswered'}, CalWORKs ${calworksLabel(calworks)}`, start('mixed-status', rid, answer, calworks), want);
+    }
+    for (const [answer, want] of chenStarts) {
+      check(`Chen x ${rid}: Medi-Cal ${answer || 'unanswered'}`, start('undocumented', rid, answer), want);
+    }
+    check(`Ramirez x ${rid}: penalty by answer`, [null, 'all', 'children-only', 'none'].map((a) => M.uninsuredChildrenPenalty(caLayer('mixed-status', rid, a))), [0, 0, 0, 8]);
+    check(`Chen x ${rid}: penalty by answer`, [null, 'all', 'children-only', 'none'].map((a) => M.uninsuredChildrenPenalty(caLayer('undocumented', rid, a))), [0, 0, 0, 8]);
+  }
+  // California off: no penalty for any household, whatever fields it carries.
+  for (const h of M.HOUSEHOLDS) {
+    check(`${h.id}: California off, no penalty, start = baseline`, [M.uninsuredChildrenPenalty(h), M.uninsuredChildrenPenalty({ ...h, medicalEnrollment: 'none' }), M.calculateStartingScore(h, false)], [0, 0, h.baselineQuality]);
+  }
+  // The four households that are not asked the question, California on, even with "none" passed.
+  for (const id of ['single-mom', 'elderly-couple', 'working-family', 'middle-class']) {
+    const e = caLayer(id, 'ca-bay-area', 'none');
+    check(`${id}: California on with "none" passed, no penalty, same start as unanswered`, [e.medicalEnrollment, M.uninsuredChildrenPenalty(e), M.calculateStartingScore(e, true)], ['none', 0, start(id, 'ca-bay-area', null)]);
+  }
+  // A mixed-status household with no children: nothing to charge.
+  const noChildren = M.applyCALayer({ ...hh('mixed-status'), children: 0, childrenAges: [], members: 2 }, ca('ca-bay-area'), { medicalEnrolledPreFreeze: 'none' });
+  check('mixed-status, no children, "none": no penalty', [noChildren.medicalEnrollment, noChildren.children, M.uninsuredChildrenPenalty(noChildren)], ['none', 0, 0]);
+  // The floor: a score below 8 before the penalty stops at 0.
+  const low = (baselineQuality) => ({ caState: true, medicalEnrollment: 'none', mixedStatus: true, children: 2, caBenefits: {}, baselineQuality });
+  check('the floor: 5 before the penalty gives 0, not -3', [M.uninsuredChildrenPenalty(low(5)), M.calculateStartingScore(low(5), true)], [8, 0]);
+  check('the floor: 8 gives 0, 9 gives 1', [M.calculateStartingScore(low(8), true), M.calculateStartingScore(low(9), true)], [0, 1]);
+  // The penalty comes off after the 97 cap.
+  check('the penalty comes off after the 97 cap', M.calculateStartingScore({ ...low(96), caBenefits: { careDiscount: 55, caChildcare: 350 } }, true), 89);
+
   console.log('\n==============================');
   console.log('passed: ' + passed + '  failed: ' + failed);
   process.exit(failed > 0 ? 1 : 0);
