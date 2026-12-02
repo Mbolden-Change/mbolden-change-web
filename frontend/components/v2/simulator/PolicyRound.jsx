@@ -207,7 +207,6 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
       const caBuffer = useMemo(() => getCABufferForRound(round.id, household), [round.id, household]);
       const caProtectedKeys = useMemo(() => (caBuffer && caBuffer.protectedKeys) || [], [caBuffer]);
       const caRemovedAreas = useMemo(() => (caBuffer && caBuffer.removedAreas) || [], [caBuffer]);
-      const isFullyBuffered = caBuffer && caBuffer.level === "full";
 
       // Check if any selected tradeoff overrides the cut percent
       const overrideCutPercent = useMemo(() => {

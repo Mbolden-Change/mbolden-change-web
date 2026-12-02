@@ -10,7 +10,7 @@ import {
   generateSimulationSummary,
   getBenefitTotal,
 } from '@/lib/simulator/model'
-import { Eyebrow, Icon, RiseWords, SeverityDots, StabilityBar, prefersReducedMotion, stabilityBand, useCountTo } from './ui'
+import { Eyebrow, Icon, RiseWords, SeverityDots, StabilityBar, prefersReducedMotion, stabilityBand, useCountTo, useFocusHeading } from './ui'
 import Sources from './Sources'
 import styles from './Simulator.module.scss'
 
@@ -26,7 +26,6 @@ function QolChart({ history }) {
         score: h.score, label: h.label,
       }));
       const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
-      const areaD = pathD + ` L${pts[pts.length - 1].x},${PAD.t + ch} L${pts[0].x},${PAD.t + ch} Z`;
   const bands = [
     [75, 100, 'stable'],
     [50, 75, 'crisisAway'],
@@ -200,6 +199,8 @@ export default function ResultsScreen({ household, region, adjustedExpenses, fin
   // Final stability counts down from where the family started.
   const [shownFinal, counting] = useCountTo(finalScore, { from: qolHistory.length ? qolHistory[0].score : finalScore, duration: 1800 })
   const band = stabilityBand(shownFinal)
+  // This screen is downloaded on demand; if it arrives after the screen change, focus still lands on its heading.
+  useFocusHeading([], { onMount: true })
 
   // Download Summary: the same expense figures and starting score the screen
   // shows. If the browser blocks the new window, say so here.
