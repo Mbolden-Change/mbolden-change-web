@@ -4,7 +4,7 @@ import { useState } from 'react'
 import classNames from 'classnames'
 import { HOUSEHOLDS, getCashBenefitTotal, getExpenseTotal, formatMoney } from '@/lib/simulator/model'
 import HouseholdBuilder from './HouseholdBuilder'
-import { Eyebrow, Icon, RiseWords, StabilityBar, stabilityBand } from './ui'
+import { Eyebrow, Icon, RiseWords, StabilityBar, stabilityBand, useFocusHeading } from './ui'
 import styles from './Simulator.module.scss'
 
 /** Teal title band used by the household list, region step and household intro. */
@@ -68,6 +68,8 @@ function HouseholdCard({ hh, onSelect, index }) {
 
 export default function HouseholdSelect({ onSelect, showBuilder }) {
   const [building, setBuilding] = useState(false)
+  // Leaving the builder (Cancel) returns focus to this screen's heading.
+  useFocusHeading([building])
 
   if (building) {
     return <HouseholdBuilder onComplete={onSelect} onCancel={() => setBuilding(false)} />

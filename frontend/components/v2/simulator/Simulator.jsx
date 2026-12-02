@@ -19,6 +19,7 @@ import HouseholdIntro from './HouseholdIntro'
 import PolicyRound from './PolicyRound'
 import ResultsScreen from './ResultsScreen'
 import PlayBar, { ScreenStrip } from './PlayBar'
+import { useFocusHeading } from './ui'
 import { gaEvent } from '@/lib/ga'
 import styles from './Simulator.module.scss'
 
@@ -29,8 +30,36 @@ const STRIP_LABELS = {
 }
 
 /**
- * The Safety Net Simulator. State and handlers are the reference build's App,
- * unchanged; everything below them is presentation.
+ * /simulator is the only page with a Content-Security-Policy (next.config.ts),
+ * and a policy belongs to the document it arrived with. A client-side route
+ * change would carry it to the next page, where it would block that page's
+ * embeds (donation forms, video). So leaving the simulator is always a full
+ * page load: same-site links are followed by the browser, and any other route
+ * change (the header's search box) reloads once it lands.
+ */
+function useFullPageLoadWhenLeaving() {
+  useEffect(() => {
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const link = e.target.closest ? e.target.closest('a[href]') : null
+      if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
+      e.preventDefault()
+      window.location.assign(url.href)
+    }
+    document.addEventListener('click', onClick, true)
+    return () => {
+      document.removeEventListener('click', onClick, true)
+      setTimeout(() => {
+        if (!document.querySelector('[data-sim-root]') && window.location.pathname !== '/simulator') window.location.reload()
+      }, 0)
+    }
+  }, [])
+}
+
+/**
+ * The Safety Net Simulator: the run's state and handlers, then the screens.
  */
 export default function Simulator() {
       const [screen, setScreen] = useState("intro");
@@ -178,6 +207,12 @@ export default function Simulator() {
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
 
+  useFullPageLoadWhenLeaving()
+
+  // On every screen change, and whenever the round changes (forward or back),
+  // focus moves to the new screen's heading.
+  useFocusHeading([screen, currentRound])
+
   // Google Analytics: the final results screen, once per run. Reads `screen`
   // only; Start over leaves the results screen, so the next run counts again.
   useEffect(() => {
@@ -215,7 +250,7 @@ export default function Simulator() {
         />
       )}
       {screen === 'householdIntro' && household && (
-        <HouseholdIntro household={household} adjustedExpenses={adjustedExpenses} region={region} onContinue={() => setScreen('round')} />
+        <HouseholdIntro household={household} adjustedExpenses={adjustedExpenses} region={region} startScore={qolHistory.length ? qolHistory[0].score : undefined} onContinue={() => setScreen('round')} />
       )}
       {screen === 'round' && household && currentRound < rounds.length && (
         <PolicyRound
@@ -235,6 +270,7 @@ export default function Simulator() {
         <ResultsScreen
           household={household}
           region={region}
+          adjustedExpenses={adjustedExpenses}
           finalBenefits={currentBenefits}
           finalScore={qualityScore}
           allChoices={allChoices}

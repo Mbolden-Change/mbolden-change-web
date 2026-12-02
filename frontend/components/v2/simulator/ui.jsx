@@ -47,7 +47,7 @@ export function useCountTo(value, { from = value, duration = 1400 } = {}) {
   return [shown, shown !== value]
 }
 
-// Line icons (24px grid, 2px stroke) that replace the reference build's emoji.
+// Line icons (24px grid, 2px stroke).
 const ICONS = {
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
   arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
@@ -101,7 +101,7 @@ export function stabilityBand(score) {
   return { label: 'Crisis', tone: 'crisis' }
 }
 
-/** A stability bar on a dark or light ground. Width floors at 2%, as in the reference build. */
+/** A stability bar on a dark or light ground. Width floors at 2%. */
 export function StabilityBar({ score, dark = false, className }) {
   const band = stabilityBand(score)
   return (
@@ -111,27 +111,46 @@ export function StabilityBar({ score, dark = false, className }) {
   )
 }
 
-/** The reference build's severity dots, restyled. Hover or tap shows the impact label. */
+export const SEVERITY_LABELS = { 1: 'Lower impact on stability', 2: 'Moderate impact on stability', 3: 'Severe impact on stability' }
+
+/**
+ * Severity dots with their meaning written beside them, so it does not depend
+ * on hover or on color. The dots are decoration; the text is what is read.
+ */
 export function SeverityDots({ severity, inverse = false }) {
-  const [showTip, setShowTip] = useState(false)
-  const sevLabels = { 1: 'Lower impact on stability', 2: 'Moderate impact on stability', 3: 'Severe impact on stability' }
   return (
-    <span
-      className={classNames(styles.dots, inverse && styles.dotsInverse)}
-      role="img"
-      aria-label={`Severity: ${severity} of 3 — ${sevLabels[severity]}`}
-      onMouseEnter={() => setShowTip(true)}
-      onMouseLeave={() => setShowTip(false)}
-    >
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={classNames(styles.dot, i < severity && styles[`sev${severity}`])} aria-hidden="true" />
-      ))}
-      {showTip && <span className={styles.tip} aria-hidden="true">{sevLabels[severity]}</span>}
+    <span className={classNames(styles.dots, inverse && styles.dotsInverse)}>
+      <span className={styles.dotRow} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={classNames(styles.dot, i < severity && styles[`sev${severity}`])} />
+        ))}
+      </span>
+      <span className={styles.sevText}>{SEVERITY_LABELS[severity]}</span>
     </span>
   )
 }
 
-/** The reference build's Monthly Budget card (household intro). */
+/**
+ * Moves keyboard and screen reader focus to the screen's heading (the
+ * simulator's one h1) whenever `deps` change. Skips the first render unless
+ * `onMount` is set, so loading the page doesn't pull focus.
+ */
+export function useFocusHeading(deps, { onMount = false } = {}) {
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      if (!onMount) return
+    }
+    const heading = document.querySelector('[data-sim-root] h1')
+    if (!heading) return
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+    heading.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}
+
+/** The Monthly Budget card (household intro). */
 export function BudgetBar({ income, expenses, benefits }) {
   const gap = income + benefits - expenses
   const isNeg = gap < 0
@@ -192,6 +211,6 @@ export function RiseWords({ text, start = 0 }) {
 }
 
 /** Small uppercase label with the brand dash in front. */
-export function Eyebrow({ children, dash = 'teal', className, as: Tag = 'p' }) {
-  return <Tag className={classNames(styles.eyebrow, styles[`dash_${dash}`], className)}>{children}</Tag>
+export function Eyebrow({ children, dash = 'teal', className, as: Tag = 'p', ...rest }) {
+  return <Tag className={classNames(styles.eyebrow, styles[`dash_${dash}`], className)} {...rest}>{children}</Tag>
 }

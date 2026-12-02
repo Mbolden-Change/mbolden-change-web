@@ -31,8 +31,7 @@ export function ScreenStrip({ label, onRestart }) {
 
 /**
  * Sticks under the site header during the rounds: round progress, stability and
- * the monthly budget. Replaces the reference build's top bar, progress bar,
- * stability meter and budget card.
+ * the monthly budget.
  */
 export default function PlayBar({ household, current, total, score, income, benefits, expenses, onRestart }) {
   // On confirm, support, the budget and stability count to their new values.

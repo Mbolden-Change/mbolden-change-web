@@ -9,8 +9,9 @@
  * and each screen's visible text. Any difference fails.
  *
  * Every run also checks the page against itself: the after-confirm panel must
- * equal the next screen, the cut stamp must not move on confirm, and the page
- * must log no console errors.
+ * equal the next screen, the cut stamp must not move on confirm, the Download
+ * Summary window must show the screen's expense total and starting score, and
+ * the page must log no console errors.
  *
  * Usage (from the repo root, with the site running):
  *   node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator
@@ -35,7 +36,7 @@ const { chromium } = (() => {
     return require(path.join(__dirname, '..', '..', '..', 'frontend', 'node_modules', 'playwright'));
   }
 })();
-const { NewDriver } = require('../equality/drivers');
+const { NewDriver, stubAnalytics } = require('../equality/drivers');
 const { buildPaths } = require('../equality/paths');
 
 const args = process.argv.slice(2);
@@ -115,6 +116,7 @@ async function playPath(pathDef, web, steps, problems, at) {
     for (let step = 1; step <= 6; step++) {
       at.push('builder step ' + step);
       const title = await web.builderTitle();
+      if (pathDef.builder.region && /Where does this family live/.test(title)) await web.builderRegion(pathDef.builder.region);
       await capture('numbers', (d) => d.numbers());
       await copy('text');
       at.pop();
@@ -145,10 +147,12 @@ async function playPath(pathDef, web, steps, problems, at) {
 
   let pendingAfter = null;
   let wentBack = false;
+  let lastMetrics = null;
   for (let r = 0; r < 12; r++) {
     if (await web.atResults()) break;
     at.push(`round ${r + 1}`);
     const metrics = await capture('metrics', (d) => d.roundMetrics());
+    lastMetrics = metrics;
     if (pendingAfter) checkAfter(pendingAfter, metrics, problems, at);
     // "Previous round" paths: from round 3, go back once, then play on.
     if (pathDef.goBack && r === 2 && !wentBack) {
@@ -175,6 +179,13 @@ async function playPath(pathDef, web, steps, problems, at) {
   await web.openSources();
   await capture('numbers', (d) => d.numbers());
   await copy('text');
+  if (pathDef.summary) {
+    // Download Summary must show the screen's own figures.
+    const summary = await capture('summary window', (d) => d.readSummary());
+    const want = { startingStability: results.chart[0], expenses: [lastMetrics.expenses], finalStability: results.final + '%' };
+    const got = { startingStability: summary.startingStability, expenses: summary.expenses, finalStability: summary.finalStability };
+    if (!same(want, got)) problems.push({ where: `${at.join(' > ')} > summary window against the screen`, expected: want, actual: got });
+  }
   at.pop();
 }
 
@@ -333,8 +344,8 @@ async function main() {
 
   async function worker() {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: MOTION === 'on' ? 'no-preference' : 'reduce' });
-    // Stub Vercel Analytics: test runs shouldn't count as site visits (and locally the script doesn't exist).
-    await ctx.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    // Test runs shouldn't count as site visits.
+    await stubAnalytics(ctx);
     const page = await ctx.newPage();
     let current = null;
     page.on('pageerror', (e) => consoleErrors.push({ path: current, error: String(e.message) }));

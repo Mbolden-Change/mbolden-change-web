@@ -43,6 +43,12 @@ $phone: 767px;
     outline: 3px solid var(--brand-aqua-teal);
     outline-offset: 2px;
   }
+
+  // Screen headings take focus from script when the screen changes (so screen
+  // readers and keyboards start there). They are not controls: no focus ring.
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
 }
 
 .wrap {
@@ -358,11 +364,23 @@ $phone: 767px;
 
 // Severity dots
 .dots {
-  position: relative;
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   width: fit-content;
   padding: 6px 0;
+}
+
+.dotRow {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.sevText {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: $muted;
 }
 
 .dot {
@@ -372,8 +390,10 @@ $phone: 767px;
   background: var(--brand-light-gray);
 }
 
+// The yellow alone is 1.94:1 on white; the dark ring gives the dot a 3:1 edge.
 .sev1 {
   background: #d9b800;
+  box-shadow: inset 0 0 0 1.5px var(--brand-black);
 }
 
 .sev2 {
@@ -393,19 +413,12 @@ $phone: 767px;
   .sev2,
   .sev3 {
     background: var(--brand-warm-yellow);
+    box-shadow: none;
   }
-}
 
-.tip {
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  z-index: 5;
-  padding: 0.375rem 0.625rem;
-  background: var(--brand-black);
-  color: var(--brand-white);
-  font-size: 0.75rem;
-  white-space: nowrap;
+  .sevText {
+    color: var(--brand-white);
+  }
 }
 
 // ── Intro ──────────────────────────────────────────────────────────────────
@@ -1640,10 +1653,6 @@ $phone: 767px;
 
 .cutTitle {
   font-size: clamp(2rem, 5vw, 3.75rem);
-
-  &:focus {
-    outline: none;
-  }
 }
 
 .pressureTag {
@@ -1814,13 +1823,13 @@ $phone: 767px;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled='true']) {
     background: #f5f5f5;
   }
 }
 
 .optionOn,
-.optionOn:hover:not(:disabled) {
+.optionOn:hover:not([aria-disabled='true']) {
   background: var(--brand-black);
   color: var(--brand-white) !important;
 }
@@ -1829,9 +1838,9 @@ $phone: 767px;
   cursor: default;
 }
 
-.option:disabled {
+// After the round is confirmed, the options that were not chosen.
+.optionDim {
   opacity: 0.55;
-  cursor: default;
 }
 
 .optionHead {
@@ -2085,6 +2094,7 @@ $phone: 767px;
 
 .dot_crisisAway {
   fill: #d9b800;
+  stroke: var(--brand-black);
 }
 
 .dot_atRisk {
@@ -2294,6 +2304,19 @@ div.action {
   font-family: var(--font-headline);
   font-weight: 700;
   font-size: 1.25rem;
+}
+
+// A message under an action: the summary window was blocked, or the link
+// could not be copied.
+.actionNote {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .shareRow {
