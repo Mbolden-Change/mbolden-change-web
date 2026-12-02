@@ -23,8 +23,8 @@ function check(name, ok, detail) {
 
 const ENGINE = 'frontend/lib/simulator/engine/';
 const HASHES = {
-  'simulator/reference/index.html': '9a7aaeca726e4b9df6443554cce884dd121bb272516760c606664137a2d27374',
-  [ENGINE + 'engine.js']: '3aa77c110d2b65b893257f01f36bea8c9134b26a3d1755183ab3692b5f791ff7',
+  'simulator/reference/index.html': '51c9c5e475b38958c9482fd0fd2aa2d727f0bbbd94bf1b2b39ff446fa539e995',
+  [ENGINE + 'engine.js']: '58f118d473578ba2abf92917e9598b3d4a85afa4da316a74de31e78df8f7d5ad',
   [ENGINE + 'parameters.json']: '523ce9bd8651ba63abf7e37d8e8dcc5740edfb12849eceec7eb94fe3309aca7a',
   [ENGINE + 'caleitc-table-2025.json']: '90dedbc51a9726fef186e13a416c6b7b670de32e20032aeacc3e85fb893e9482',
 };

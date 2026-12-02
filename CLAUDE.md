@@ -97,6 +97,7 @@ session. `.cursor/rules/` holds the same codebase rules for Cursor.
   preview (commands in `simulator/README.md`):
   - the engine tests (`node simulator/tests/engine.test.js`)
   - the verbatim test (`node simulator/tests/verbatim.test.js`)
+  - the model test (`node simulator/tests/model.test.js`)
   - the numbers-equality harness, run with `--motion on` and with
     `--motion reduce`: 0 differences required
 - Numbers refreshes: Minh's Cowork session prepares the new `parameters.json`

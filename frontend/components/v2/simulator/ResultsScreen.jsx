@@ -17,7 +17,7 @@ import styles from './Simulator.module.scss'
 const SHARE_URL = 'https://www.mboldenchange.org/simulator'
 
 function QolChart({ history }) {
-  // ---- BEGIN VERBATIM reference lines 10795-10804 ----
+  // ---- BEGIN VERBATIM reference lines 10854-10863 ----
       if (!history || history.length < 2) return null;
       const W = 600, H = 210, PAD = { t: 20, r: 20, b: 70, l: 45 };
       const cw = W - PAD.l - PAD.r, ch = H - PAD.t - PAD.b;
@@ -174,7 +174,7 @@ function Action({ icon, tone, title, desc, children, ...props }) {
 }
 
 export default function ResultsScreen({ household, region, finalBenefits, finalScore, allChoices, skippedRounds, rounds, qolHistory, onRestart }) {
-  // ---- BEGIN VERBATIM reference lines 10838-10845 ----
+  // ---- BEGIN VERBATIM reference lines 10897-10904 ----
       const originalBenefits = getBenefitTotal(household.benefits);
       const remainingBenefits = getBenefitTotal(finalBenefits);
       const totalLost = originalBenefits - remainingBenefits;
@@ -289,7 +289,7 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
           <div className={classNames(styles.wrap, styles.introStack)}>
             {household.mixedStatus &&
               (() => {
-                // ---- BEGIN VERBATIM reference lines 10928-10934 ----
+                // ---- BEGIN VERBATIM reference lines 10987-10993 ----
             const familyName = household.isCustom ? "This family" : "The Ramirez family";
             const numKids = household.isCustom ? (household.children || 0) : 3;
             const ctcLostNum = Math.min(numKids * 1700, Math.max(0, (household.monthlyIncome * 12 - 2500) * 0.15)); // [Audit v6 H2] same formula for presets and custom — one number per run
@@ -341,7 +341,7 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
 
             {household.fullyUndocumented &&
               (() => {
-                // ---- BEGIN VERBATIM reference lines 10952-10955 ----
+                // ---- BEGIN VERBATIM reference lines 11011-11014 ----
             const familyName = household.isCustom ? "This family" : "The Chen family";
             const caStateCredits = (household.caAnnualCredits && household.caAnnualCredits.caleitc) || 0;
             const hasCACredits = household.caState && caStateCredits > 0;

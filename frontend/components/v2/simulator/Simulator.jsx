@@ -33,7 +33,7 @@ const STRIP_LABELS = {
  * unchanged; everything below them is presentation.
  */
 export default function Simulator() {
-  // ---- BEGIN VERBATIM reference lines 11198-11337 ----
+  // ---- BEGIN VERBATIM reference lines 11257-11396 ----
       const [screen, setScreen] = useState("intro");
       const [household, setHousehold] = useState(null);
       const [region, setRegion] = useState(null);

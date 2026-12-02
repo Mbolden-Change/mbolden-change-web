@@ -15,7 +15,7 @@ function Answer({ selected, tone, onClick, children }) {
 }
 
 export default function RegionSelect({ household, onSelect, caState, onCaToggle, medicalEnrolledPreFreeze, onMedicalEnrollment, calworksApplied, onCalworksApplied }) {
-  // ---- BEGIN VERBATIM reference lines 9984-9984 ----
+  // ---- BEGIN VERBATIM reference lines 10043-10043 ----
       const regions = caState ? CA_SUBREGIONS : REGIONS;
   // ---- END VERBATIM ----
   return (
@@ -177,7 +177,7 @@ export default function RegionSelect({ household, onSelect, caState, onCaToggle,
 
           <div className={styles.regionGrid}>
             {regions.map((r) => {
-              // ---- BEGIN VERBATIM reference lines 10150-10161 ----
+              // ---- BEGIN VERBATIM reference lines 10209-10220 ----
               const adj = adjustExpenses(household.expenses, r);
               const adjTotal = getExpenseTotal(adj);
               const baseTotal = getExpenseTotal(household.expenses);
