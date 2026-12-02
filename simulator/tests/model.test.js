@@ -248,8 +248,7 @@ async function loadModel() {
   // Starting stability is the first score on the results trajectory, not baselineQuality.
   // Maria in the Bay Area: baselineQuality 50, plus the California bonus = 56 at the start.
   const mariaCA = M.applyCALayer(hh('single-mom'), ca('ca-bay-area'), {});
-  const caBonus = Math.min(8, Object.keys(mariaCA.caBenefits).filter((k) => mariaCA.caBenefits[k] > 0).length * 2);
-  const startScore = Math.min(97, mariaCA.baselineQuality + caBonus);
+  const startScore = M.calculateStartingScore(mariaCA, true);
   const mariaHtml = M.buildSimulationSummaryHtml({ household: mariaCA, region: ca('ca-bay-area'), expenses: M.adjustExpenses(mariaCA.expenses, ca('ca-bay-area')), startScore, finalBenefits: mariaCA.benefits, finalScore: startScore, allChoices: [], skippedRounds: [], rounds: [], generatedOn: 'TEST DATE' });
   check('Maria, Bay Area: baselineQuality and starting score', [mariaCA.baselineQuality, startScore], [50, 56]);
   check('summary prints the starting score', [mariaHtml.includes('>56%</div><div class="lbl">Starting stability'), mariaHtml.includes('>50%</div><div class="lbl">Starting stability')], [true, false]);

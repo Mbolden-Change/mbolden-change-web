@@ -1227,6 +1227,15 @@ import { EngineAdapter } from './adapter.js';
       return Math.min(97, base);
     }
 
+    // The stability score a run starts from. In California mode the state's
+    // safety net adds a small buffer: 2 points for each California benefit row
+    // above $0, capped at 8. The result never goes above 97.
+    function calculateStartingScore(hh, caState) {
+      const bq = hh.baselineQuality || 100;
+      const caBonus = caState ? Math.min(8, Object.keys(hh.caBenefits || {}).filter(k => (hh.caBenefits[k] || 0) > 0).length * 2) : 0;
+      return Math.min(97, bq + caBonus);
+    }
+
     function generateCustomStory(config) {
       const { name, adults, children, income, mixedStatus, fullyUndocumented, childrenAges, adultsOver65, incomeSource, hasDisabledChild } = config;
       const isElderly = (adultsOver65 || 0) > 0;
@@ -1524,6 +1533,7 @@ export {
   applyCALayer,
   estimateExpenses,
   calculateBaselineQuality,
+  calculateStartingScore,
   generateCustomStory,
   escapeHtml,
   buildSimulationSummaryHtml,
