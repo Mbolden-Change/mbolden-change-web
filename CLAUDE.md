@@ -84,6 +84,12 @@ session. `.cursor/rules/` holds the same codebase rules for Cursor.
   `frontend/sanity/lib/queries.ts` (project `reference->{ _type, slug }` for
   `internalOrExternalLink`), then types, then the component.
 - After any Sanity schema change, run `npm run typegen` (in `studio/`).
+- Sanity stores two copies of the schema. The Sanity connector checks edits
+  against the Studio-deployed copy, not the legacy `_.schemas.default` one. The
+  `deploy-studio` workflow writes both from the same build
+  (`studio/scripts/syncStudioSchemaCopy.ts` writes the Studio-deployed copy) and
+  fails if they differ. If the connector rejects a field that exists in the
+  code, check that workflow's last run first.
 
 ## Safety Net Simulator (`/simulator`)
 

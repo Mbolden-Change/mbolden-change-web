@@ -2,6 +2,12 @@ name: Deploy Sanity Studio
 
 # Redeploys the hosted Studio and its schema so schema/structure changes go live
 # automatically, then checks the deployed schema matches the code.
+#
+# Sanity stores two copies of the schema, and both are written from this build:
+#   - the legacy copy (`_.schemas.default`), by `sanity deploy`
+#   - the Studio-deployed copy, which the Sanity connector checks edits against,
+#     by scripts/syncStudioSchemaCopy.ts. Without that step it only updates when
+#     a signed-in person next opens the hosted Studio.
 on:
   push:
     branches: [main]
@@ -10,6 +16,14 @@ on:
       - '.github/workflows/deploy-studio.yml'
   # Allows a manual run from the Actions tab.
   workflow_dispatch:
+    inputs:
+      restore_from_run:
+        description: >-
+          Rollback only. The ID of an earlier run of this workflow (the number
+          in its address). Puts back the Studio-deployed schema copy that run
+          backed up, and deploys nothing.
+        required: false
+        default: ''
 
 # Never run two Studio deploys at once; newer pushes supersede in-flight runs.
 concurrency:
@@ -19,6 +33,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets a rollback run fetch the backup an earlier run saved.
+      actions: read
     defaults:
       run:
         working-directory: studio
@@ -37,6 +55,7 @@ jobs:
         run: npm ci
 
       - name: Deploy Studio
+        if: ${{ !inputs.restore_from_run }}
         # package.json deploy script uses --yes --url so CI is non-interactive,
         # and --schema-required so the deploy fails if the schema isn't stored.
         # Tools that check content against the deployed schema (such as the
@@ -50,12 +69,55 @@ jobs:
           SANITY_STUDIO_DATASET: production
 
       - name: Check the deployed schema
+        if: ${{ !inputs.restore_from_run }}
         # Fails the run, naming what's missing, if any type or field in
         # studio/schemaTypes didn't reach the deployed schema.
         run: |
           npx sanity schema extract --path "$RUNNER_TEMP/local-schema.json"
           npx sanity schema list --id _.schemas.default --json > "$RUNNER_TEMP/deployed-schema.json"
           node scripts/checkDeployedSchema.mjs "$RUNNER_TEMP/local-schema.json" "$RUNNER_TEMP/deployed-schema.json"
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
+          SANITY_STUDIO_DATASET: production
+
+      - name: Update the Studio-deployed schema copy
+        if: ${{ !inputs.restore_from_run }}
+        # Backs up the current copy, uploads this build's schema, checks the
+        # upload has every type and field in the legacy copy, and only then
+        # switches the Studio's live manifest to it. Any failure before the
+        # switch leaves the current copy in place and fails the run.
+        run: >-
+          npx sanity exec scripts/syncStudioSchemaCopy.ts --mock-browser-env --
+          --backup-dir "$RUNNER_TEMP/schema-backup"
+          --legacy "$RUNNER_TEMP/deployed-schema.json"
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
+          SANITY_STUDIO_DATASET: production
+
+      - name: Keep the schema backup
+        if: ${{ always() && !inputs.restore_from_run }}
+        # What the Studio-deployed copy was before this run, kept for rollback.
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-schema-backup
+          path: ${{ runner.temp }}/schema-backup
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Fetch the backup to restore
+        if: ${{ inputs.restore_from_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: studio-schema-backup
+          path: ${{ runner.temp }}/schema-restore
+          run-id: ${{ inputs.restore_from_run }}
+          github-token: ${{ github.token }}
+
+      - name: Restore the Studio-deployed schema copy
+        if: ${{ inputs.restore_from_run }}
+        run: >-
+          npx sanity exec scripts/syncStudioSchemaCopy.ts --mock-browser-env --
+          --restore "$RUNNER_TEMP/schema-restore/live-manifest.json"
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
           SANITY_STUDIO_DATASET: production
