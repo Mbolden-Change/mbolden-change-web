@@ -28,10 +28,14 @@ function Callout({ icon, tone, title, children }) {
 
 const EXPENSE_NAMES = { therapyCopays: 'Therapy Co-pays', childcare: 'Childcare', remittances: 'Family Remittances', insurancePremiums: 'ACA Insurance Premiums' }
 
-export default function HouseholdIntro({ household, adjustedExpenses, region, onContinue }) {
+export default function HouseholdIntro({ household, adjustedExpenses, region, startScore, onContinue }) {
       const benefitTotal = getCashBenefitTotal(household.benefits);
       const expenseTotal = getExpenseTotal(adjustedExpenses);
       const surplus = household.monthlyIncome + benefitTotal - expenseTotal;
+  // In California mode the run starts a few points above the household's
+  // baseline (the California bonus). The callout shows that starting score,
+  // the same one the results chart starts from.
+  const shownStability = household.caState && startScore != null ? Math.round(startScore) : household.baselineQuality
   const [detailOpen, setDetailOpen] = useState(false)
 
   return (
@@ -64,7 +68,7 @@ export default function HouseholdIntro({ household, adjustedExpenses, region, on
           )}
 
           {household.baselineNote && (
-            <Callout icon="alert" tone="yellow" title={`Household Stability: ${household.baselineQuality}%`}>
+            <Callout icon="alert" tone="yellow" title={`Household Stability: ${shownStability}%`}>
               <p>{household.baselineNote}</p>
               <ul className={styles.inlineScale}>
                 <li>75%+ = cushion to absorb shocks</li>

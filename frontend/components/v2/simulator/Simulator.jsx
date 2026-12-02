@@ -250,7 +250,7 @@ export default function Simulator() {
         />
       )}
       {screen === 'householdIntro' && household && (
-        <HouseholdIntro household={household} adjustedExpenses={adjustedExpenses} region={region} onContinue={() => setScreen('round')} />
+        <HouseholdIntro household={household} adjustedExpenses={adjustedExpenses} region={region} startScore={qolHistory.length ? qolHistory[0].score : undefined} onContinue={() => setScreen('round')} />
       )}
       {screen === 'round' && household && currentRound < rounds.length && (
         <PolicyRound

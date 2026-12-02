@@ -174,8 +174,10 @@ deployed to.
   a California toggle in the builder.
 - For the Ramirez family, "Children only" and "No one enrolled" give the same
   benefit rows: the children's Medicaid row is federal and stays in both.
-- In California mode the household intro's "Household Stability" callout shows
-  the household's baseline, while the trajectory starts a few points higher
-  (the California bonus).
+- In California mode the run starts a few points above the household's
+  baseline (the California bonus). The household intro's "Household Stability"
+  callout and the results chart both show that starting score. The note under
+  the callout is the household's own text and still names the baseline (for
+  example "starts at 50% stability").
 - Each trajectory point is the stability score at the start of that round (it
   is recorded before the round's penalty).
