@@ -17,7 +17,6 @@ import styles from './Simulator.module.scss'
 const SHARE_URL = 'https://www.mboldenchange.org/simulator'
 
 function QolChart({ history }) {
-  // ---- BEGIN VERBATIM reference lines 10854-10863 ----
       if (!history || history.length < 2) return null;
       const W = 600, H = 210, PAD = { t: 20, r: 20, b: 70, l: 45 };
       const cw = W - PAD.l - PAD.r, ch = H - PAD.t - PAD.b;
@@ -28,7 +27,6 @@ function QolChart({ history }) {
       }));
       const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
       const areaD = pathD + ` L${pts[pts.length - 1].x},${PAD.t + ch} L${pts[0].x},${PAD.t + ch} Z`;
-  // ---- END VERBATIM ----
   const bands = [
     [75, 100, 'stable'],
     [50, 75, 'crisisAway'],
@@ -174,7 +172,6 @@ function Action({ icon, tone, title, desc, children, ...props }) {
 }
 
 export default function ResultsScreen({ household, region, finalBenefits, finalScore, allChoices, skippedRounds, rounds, qolHistory, onRestart }) {
-  // ---- BEGIN VERBATIM reference lines 10897-10904 ----
       const originalBenefits = getBenefitTotal(household.benefits);
       const remainingBenefits = getBenefitTotal(finalBenefits);
       const totalLost = originalBenefits - remainingBenefits;
@@ -183,7 +180,6 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
         const opt = (TRADEOFF_OPTIONS[area] || []).find((o) => o.id === oid);
         return opt ? { area, ...opt } : null;
       }).filter(Boolean)).filter((t, i, arr) => arr.findIndex((x) => x.id === t.id) === i);
-  // ---- END VERBATIM ----
   // Final stability counts down from where the family started.
   const [shownFinal, counting] = useCountTo(finalScore, { from: qolHistory.length ? qolHistory[0].score : finalScore, duration: 1800 })
   const band = stabilityBand(shownFinal)
@@ -289,7 +285,6 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
           <div className={classNames(styles.wrap, styles.introStack)}>
             {household.mixedStatus &&
               (() => {
-                // ---- BEGIN VERBATIM reference lines 10987-10993 ----
             const familyName = household.isCustom ? "This family" : "The Ramirez family";
             const numKids = household.isCustom ? (household.children || 0) : 3;
             const ctcLostNum = Math.min(numKids * 1700, Math.max(0, (household.monthlyIncome * 12 - 2500) * 0.15)); // [Audit v6 H2] same formula for presets and custom — one number per run
@@ -297,7 +292,6 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
             const caStateCredits = (household.caAnnualCredits && household.caAnnualCredits.caleitc) || 0;
             const hasCACredits = household.caState && caStateCredits > 0;
             const caStateCreditsStr = "$" + caStateCredits.toLocaleString();
-                // ---- END VERBATIM ----
                 return (
                   <div className={classNames(styles.essay, styles.essay_fuchsia)} data-sim="essay">
                     <Eyebrow dash="fuchsia" className={styles.fuchsiaText}>SYSTEMIC EXCLUSION</Eyebrow>
@@ -341,12 +335,10 @@ export default function ResultsScreen({ household, region, finalBenefits, finalS
 
             {household.fullyUndocumented &&
               (() => {
-                // ---- BEGIN VERBATIM reference lines 11011-11014 ----
             const familyName = household.isCustom ? "This family" : "The Chen family";
             const caStateCredits = (household.caAnnualCredits && household.caAnnualCredits.caleitc) || 0;
             const hasCACredits = household.caState && caStateCredits > 0;
             const caStateCreditsStr = "$" + caStateCredits.toLocaleString();
-                // ---- END VERBATIM ----
                 return (
                   <div className={classNames(styles.essay, styles.essay_black)} data-sim="essay">
                     <Eyebrow dash="fuchsia" className={styles.fuchsiaText}>INVISIBLE BY DESIGN</Eyebrow>

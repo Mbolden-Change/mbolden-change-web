@@ -29,11 +29,9 @@ function Callout({ icon, tone, title, children }) {
 const EXPENSE_NAMES = { therapyCopays: 'Therapy Co-pays', childcare: 'Childcare', remittances: 'Family Remittances', insurancePremiums: 'ACA Insurance Premiums' }
 
 export default function HouseholdIntro({ household, adjustedExpenses, region, onContinue }) {
-  // ---- BEGIN VERBATIM reference lines 10260-10262 ----
       const benefitTotal = getCashBenefitTotal(household.benefits);
       const expenseTotal = getExpenseTotal(adjustedExpenses);
       const surplus = household.monthlyIncome + benefitTotal - expenseTotal;
-  // ---- END VERBATIM ----
   // Keeps the reference build's hook order: its breakdown toggle state lived inside the render.
   const [detailOpen, setDetailOpen] = useState(false)
 
@@ -78,11 +76,9 @@ export default function HouseholdIntro({ household, adjustedExpenses, region, on
           )}
 
           {(() => {
-            // ---- BEGIN VERBATIM reference lines 10316-10318 ----
             const cashBenefits = Object.entries(household.benefits).filter(([k, v]) => v > 0 && !SERVICE_COVERAGE_KEYS.includes(k));
             const coverageBenefits = Object.entries(household.benefits).filter(([k, v]) => v > 0 && SERVICE_COVERAGE_KEYS.includes(k));
             const cashTotal = cashBenefits.reduce((s, [, v]) => s + v, 0);
-            // ---- END VERBATIM ----
             return (
               <div>
                 <button

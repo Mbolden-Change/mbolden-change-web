@@ -89,22 +89,29 @@ session. `.cursor/rules/` holds the same codebase rules for Cursor.
 
 `simulator/README.md` is authoritative for this section.
 
-- Never edit by hand `simulator/reference/index.html`, the ported calculation
-  code (`frontend/lib/simulator/adapter.js`, `model.js` and the
-  `BEGIN VERBATIM` blocks in `frontend/components/v2/simulator/`), or the
-  engine, parameter and table files in `frontend/lib/simulator/engine/`.
+- This repo is the home of the simulator's model
+  (`frontend/lib/simulator/adapter.js`, `model.js`) and screens
+  (`frontend/components/v2/simulator/`). They are ordinary source files,
+  changed through a normal PR.
+- The Benefits Engine supplies only the three engine files in
+  `frontend/lib/simulator/engine/` (`engine.js`, `parameters.json`,
+  `caleitc-table-2025.json`). Never edit them by hand.
 - Any change touching the simulator must pass all of these before Minh sees a
   preview (commands in `simulator/README.md`):
   - the engine tests (`node simulator/tests/engine.test.js`)
-  - the verbatim test (`node simulator/tests/verbatim.test.js`)
+  - the engine files test (`node simulator/tests/engine-files.test.js`)
   - the model test (`node simulator/tests/model.test.js`)
-  - the numbers-equality harness, run with `--motion on` and with
-    `--motion reduce`: 0 differences required
-- Numbers refreshes: Minh's Cowork session prepares the new `parameters.json`
-  (and CalEITC table) plus a regenerated reference build from her Benefits
-  Engine folder, and gets her approval first. The code session then commits
-  those files (updating the hashes in `verbatim.test.js`), runs every check,
-  opens the PR and waits for approval.
+  - the snapshot test (`node simulator/tests/snapshot/snapshot.js`), run with
+    `--motion on` and with `--motion reduce`: 0 differences required
+  - the keyboard test (`node simulator/tests/keyboard.js`)
+- Numbers: any PR that changes a number in the snapshot must include a
+  before-and-after table of every changed value and Minh's approval of those
+  numbers before the snapshot is re-recorded. Never re-record the snapshot to
+  make a failing check pass.
+- Copy: text changes in the snapshot are listed in the PR for Minh to approve.
+- Numbers refreshes: replace the engine files, update their hashes in
+  `engine-files.test.js`, update the `model.test.js` expectations by hand from
+  the sources, then re-record the snapshot with the before-and-after table.
 - Rollback: revert the merge. As a last resort, restore the old `/simulator`
   rewrite to `https://safety-net-simulator.netlify.app`, which is frozen and
   should never be deployed to.

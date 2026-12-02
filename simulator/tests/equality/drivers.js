@@ -1,12 +1,9 @@
 /**
- * Page drivers for the numbers-equality harness: one for the reference build
- * (simulator/reference/index.html) and one for the website's /simulator.
- * Both expose the same steps, and every snapshot has the same shape, so the
- * harness can compare them field by field.
+ * Page driver for the simulator's snapshot test
+ * (simulator/tests/snapshot/snapshot.js): the steps a visitor takes on the
+ * website's /simulator, and the readers for the values the test records.
  */
 'use strict';
-
-const { fixText } = require('../../tools/reference.cjs');
 
 const NUM = /[−-]?\$?\d[\d,]*(?:\.\d+)?%?/g;
 const normNum = (s) => s.replace('−', '-');
@@ -22,178 +19,6 @@ function parseMoney(s) {
   if (s == null) return null;
   const m = String(s).replace('−', '-').match(/-?\$?-?[\d,]+/);
   return m ? Number(m[0].replace(/[$,]/g, '')) : null;
-}
-
-// ─── Reference build ────────────────────────────────────────────────────────
-class RefDriver {
-  constructor(page, url) {
-    this.page = page;
-    this.url = url;
-    this.name = 'reference';
-  }
-
-  async open() {
-    await this.page.goto(this.url, { waitUntil: 'load', timeout: 120000 });
-    await this.page.waitForSelector('text=Begin the simulation', { timeout: 120000 });
-  }
-
-  /** Visible text. With hideOptions, tradeoff option buttons are left out. */
-  async text({ hideOptions = false } = {}) {
-    await this.page.mouse.move(0, 0); // no hover tooltips in the reading
-    return this.page.evaluate((hide) => {
-      const opts = hide ? [...document.querySelectorAll('button')].filter((b) => /^[○◉]/.test(b.innerText.trim())) : [];
-      // Never visible to users: the sticky bar off screen, and the skip link until focused.
-      const offscreen = [...document.querySelectorAll('.v2-sticky-bar:not(.visible), a[href="#main-content"]')];
-      // Allowed removals (spec): the About us block and the 501(c)(3) line.
-      const removed = [...document.querySelectorAll('div, p')].filter(
-        (e) => (/^ABOUT US/.test(e.innerText) && e.querySelector('.pre-header')) || /^mBOLDen Change is a 501\(c\)\(3\) nonprofit/.test(e.innerText),
-      );
-      const all = [...opts, ...offscreen, ...removed];
-      all.forEach((e) => (e.dataset.prevDisplay = e.style.display, e.style.display = 'none'));
-      const t = document.body.innerText;
-      all.forEach((e) => (e.style.display = e.dataset.prevDisplay));
-      return t;
-    }, hideOptions).then(fixText); // the approved display fixes (simulator/tools/display-fixes.json)
-  }
-
-  async numbers(opts) {
-    return numbersIn(await this.text(opts));
-  }
-
-  async begin() {
-    await this.page.click('button:has-text("Begin the simulation")');
-  }
-
-  async householdCards() {
-    return this.page.$$eval('button', (bs) =>
-      bs
-        .filter((b) => /Income:/.test(b.innerText) && /Stability:/.test(b.innerText))
-        .map((b) => {
-          const t = b.innerText;
-          const g = (re) => (t.match(re) || [])[1];
-          return { name: b.querySelector('h3').innerText.trim(), income: g(/Income: (\$[\d,]+)/), support: g(/Support: (\$[\d,]+)/), expenses: g(/Expenses: (\$[\d,]+)/), stability: g(/Stability: (\d+%)/) };
-        }),
-    );
-  }
-
-  async selectHousehold(name) {
-    await this.page.locator('button', { has: this.page.locator('h3', { hasText: name }) }).first().click();
-  }
-
-  async openBuilder() {
-    await this.page.locator('button', { has: this.page.locator('h3', { hasText: 'Build Your Own Household' }) }).click();
-  }
-
-  async toggleCA() {
-    await this.page.click('button[role="switch"]');
-  }
-
-  async answer(label) {
-    await this.page.locator('button', { hasText: label }).first().click();
-  }
-
-  async selectRegion(name) {
-    const re = new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|\\(|$)');
-    await this.page.locator('button', { has: this.page.locator('h3', { hasText: re }) }).first().click();
-  }
-
-  async expandBreakdown() {
-    await this.page.click('button[aria-label="Toggle benefits and expenses breakdown"]');
-  }
-
-  async beginRounds() {
-    await this.page.click('button:has-text("Begin policy rounds")');
-  }
-
-  async atResults() {
-    return (await this.page.locator('text=SIMULATION COMPLETE').count()) > 0;
-  }
-
-  async roundMetrics() {
-    return this.page.evaluate(() => {
-      const t = document.body.innerText;
-      const round = (t.match(/Round (\d+) of (\d+)/) || []).slice(1).join('/');
-      const meter = [...document.querySelectorAll('[role="status"]')].find((e) => /Household stability/.test(e.getAttribute('aria-label') || ''));
-      const stability = meter ? (meter.getAttribute('aria-label').match(/(\d+)%/) || [])[1] : null;
-      const budget = [...document.querySelectorAll('div')].find((d) => d.children.length && /^Monthly Budget/.test(d.innerText) && d.querySelector('.space-y-2'));
-      const bt = budget ? budget.innerText : '';
-      const g = (re) => (bt.match(re) || [])[1];
-      const balance = g(/(Surplus|Shortfall): (\$[\d,]+)/) ? (bt.match(/(Surplus|Shortfall): (\$[\d,]+)/).slice(1).join(' ')) : null;
-      const pill = [...document.querySelectorAll('span[title]')].find((s) => /models the combined effect/.test(s.title));
-      return { round, stability, income: g(/Income\s+(\$[\d,]+)/), support: g(/Support\s+(\$[\d,]+)/), expenses: g(/Expenses\s+(\$[\d,]+)/), balance, cut: pill ? pill.innerText.trim() : null };
-    });
-  }
-
-  /** Clicks option `pick(groupIndex, count)` in every tradeoff group on screen. */
-  async pickOptions(pick) {
-    return this.page.evaluate((pickSrc) => {
-      const pickFn = new Function('g', 'n', 'return (' + pickSrc + ')(g, n)');
-      const opts = [...document.querySelectorAll('button')].filter((b) => /^[○◉]/.test(b.innerText.trim()));
-      const groups = [];
-      for (const o of opts) {
-        let g = groups.find((x) => x.parent === o.parentElement);
-        if (!g) groups.push((g = { parent: o.parentElement, items: [] }));
-        g.items.push(o);
-      }
-      groups.forEach((g, i) => g.items[pickFn(i, g.items.length)].click());
-      return groups.length;
-    }, pick.toString());
-  }
-
-  async previousRound() {
-    await this.page.locator('button', { hasText: 'Previous round' }).first().click();
-  }
-
-  async openProgramInfo() {
-    const b = this.page.locator('button', { hasText: 'What is this program?' });
-    if (await b.count()) await b.first().click();
-  }
-
-  /** Confirms (or continues) the round. Returns null: the reference has no after-confirm panel. */
-  async confirmAndNext() {
-    const btn = this.page.locator('button', { hasText: /next round|Next policy round/ }).last();
-    await btn.click();
-    return null;
-  }
-
-  async resultsMetrics() {
-    return this.page.evaluate(() => {
-      const t = document.body.innerText;
-      const receipt = document.querySelector('.v2-receipt');
-      const lines = receipt ? [...receipt.querySelectorAll('.v2-receipt-line, .v2-receipt-total')].map((l) => l.innerText.replace(/\s+/g, ' ').trim()) : [];
-      const chart = [...document.querySelectorAll('svg[role="img"] g > text[font-weight="bold"]')].map((x) => x.textContent);
-      const labels = [...document.querySelectorAll('svg[role="img"] g > text[font-size="7"]')].map((x) => x.textContent);
-      return { receipt: lines, chart, chartLabels: labels, final: (t.match(/Final Household Stability[\s\S]*?(\d+)%/) || [])[1] };
-    });
-  }
-
-  async openSources() {
-    await this.page.click('button[aria-label="Toggle Sources and Methodology"]');
-  }
-
-  async restart() {
-    await this.page.click('button[aria-label="Start over with a new household"]');
-    await this.page.waitForSelector('text=Choose a household');
-  }
-
-  // Builder
-  async builderSet({ adults, children, income, status }) {
-    const p = this.page;
-    await p.locator('button', { hasText: adults === 1 ? '1 adult' : '2 adults' }).first().click();
-    await p.locator('select').first().selectOption(String(children));
-    await p.locator('input[type="number"]').first().fill(String(income));
-    const label = { citizen: 'SSN (US Citizen', mixed: 'ITIN (Mixed-Status Family)', undocumented: 'ITIN (Fully Undocumented)' }[status];
-    await p.locator('label', { hasText: label }).locator('input').check();
-  }
-
-  async builderNext() {
-    const b = this.page.locator('button', { hasText: /^(Next →|Start Simulation →)$/ });
-    await b.first().click();
-  }
-
-  async builderTitle() {
-    return this.page.evaluate(() => (document.querySelector('h2') || {}).innerText || '');
-  }
 }
 
 // ─── Website build ──────────────────────────────────────────────────────────
@@ -388,4 +213,4 @@ class NewDriver {
   }
 }
 
-module.exports = { RefDriver, NewDriver, numbersIn, parseMoney };
+module.exports = { NewDriver, numbersIn, parseMoney };

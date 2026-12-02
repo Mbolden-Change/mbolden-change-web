@@ -3,7 +3,7 @@
  * without a browser: national presets, the California layer and the Medi-Cal cutoffs.
  * Run: node simulator/tests/model.test.js  (from the repo root, Node 22+)
  *
- * The equality harness proves the website matches the reference build. This file checks
+ * The snapshot test proves the page still shows its recorded numbers. This file checks
  * that the model's numbers are right. Expected values marked "by hand" were worked out
  * from the program rules and parameters.json (December 2026 audit, findings F-01 and F-03).
  */

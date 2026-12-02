@@ -1,6 +1,5 @@
 /**
- * The paths the equality harness plays. See the simulator refresh spec,
- * "Checks > Numbers equality".
+ * The paths the snapshot test plays (simulator/tests/snapshot/snapshot.js).
  */
 'use strict';
 
@@ -17,7 +16,7 @@ const CA_REGIONS = ['Bay Area', 'Central Valley'];
 const PATTERNS = ['first', 'last', 'alternating'];
 
 // Preset households have no `children` field, so on the region step the
-// reference build offers them two Medi-Cal answers ("Children only" and the
+// page offers them two Medi-Cal answers ("Children only" and the
 // CalWORKs question need household.children > 0). Unanswered is a third path.
 const MEDI_CAL = {
   unanswered: [],

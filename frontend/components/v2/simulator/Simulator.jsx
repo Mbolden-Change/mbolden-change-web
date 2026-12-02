@@ -33,7 +33,6 @@ const STRIP_LABELS = {
  * unchanged; everything below them is presentation.
  */
 export default function Simulator() {
-  // ---- BEGIN VERBATIM reference lines 11257-11396 ----
       const [screen, setScreen] = useState("intro");
       const [household, setHousehold] = useState(null);
       const [region, setRegion] = useState(null);
@@ -174,7 +173,6 @@ export default function Simulator() {
       // Sticky bar color logic
       const stickyBarColor = qualityScore > 50 ? '#0091AD' : qualityScore > 25 ? '#FB923C' : '#EF4444';
       const showStickyBar = screen === "round" && household;
-  // ---- END VERBATIM ----
 
   // Marks the page interactive once React has hydrated (tests wait for it).
   const [ready, setReady] = useState(false)
