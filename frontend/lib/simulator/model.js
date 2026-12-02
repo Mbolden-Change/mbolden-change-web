@@ -1079,6 +1079,15 @@ import { EngineAdapter } from './adapter.js';
       enhanced.benefits = { ...fedBenefits, ...caBenefits };
       enhanced.caBenefits = caBenefits;
 
+      // "No one enrolled" means no child is enrolled either. Qualifying for
+      // Medicaid is not the same as having it: a family has to apply. So a
+      // mixed-status household that answers "none" has no children's Medicaid
+      // row, just as the answer removes coverage for a fully undocumented
+      // household above. Unanswered, "all" and "children-only" keep the row.
+      if (medicalEnrollment === "none" && household.mixedStatus) {
+        delete enhanced.benefits.childMedicaid;
+      }
+
       // Merge annual credits
       enhanced.annualCredits = { ...fedCredits, ...caAnnualCredits };
       enhanced.caAnnualCredits = caAnnualCredits;
