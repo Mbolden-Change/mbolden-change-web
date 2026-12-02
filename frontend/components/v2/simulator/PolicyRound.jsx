@@ -6,7 +6,6 @@ import { TRADEOFF_OPTIONS, formatMoney, getCABufferForRound, getEffectiveCutPerc
 import { Eyebrow, Icon, RiseWords, SeverityDots, SimButton, useCountTo } from './ui'
 import styles from './Simulator.module.scss'
 
-// ---- BEGIN VERBATIM reference lines 10513-10548 ----
     const GLOSSARY = {
       "SNAP": "Supplemental Nutrition Assistance Program (food stamps)",
       "TANF": "Temporary Assistance for Needy Families (cash aid)",
@@ -43,7 +42,6 @@ import styles from './Simulator.module.scss'
       if (last < text.length) parts.push(text.slice(last));
       return parts.length > 0 ? parts : text;
     }
-// ---- END VERBATIM ----
 
 function ProgramInfoBox({ info }) {
   const [open, setOpen] = useState(false)
@@ -173,7 +171,6 @@ const signedMoney = (n) => (n < 0 ? '−' : '+') + formatMoney(Math.abs(n))
  * captured at confirm time, exactly as the reference build called it.
  */
 export default function PolicyRound({ round, household, currentBenefits, onChoice, onContinue, onGoBack, current, total, live }) {
-  // ---- BEGIN VERBATIM reference lines 10569-10606 ----
       const [selectedChoices, setSelectedChoices] = useState({});
       const effectiveCutPercent = useMemo(() => getEffectiveCutPercent(round, household), [round, household]);
       const hasPerKeyCut = !!round.perKeyCut;
@@ -212,7 +209,6 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
       const relevantAreas = isAffected
         ? round.impactAreas.filter((a) => TRADEOFF_OPTIONS[a] && !caRemovedAreas.includes(a))
         : [];
-  // ---- END VERBATIM ----
 
   const [confirmed, setConfirmed] = useState(null)
   const continueRef = useRef(null)
@@ -278,13 +274,11 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
 
   // Awareness round
   if (round.isAwarenessRound && round.getAwarenessContent) {
-    // ---- BEGIN VERBATIM reference lines 10610-10614 ----
         const aw = round.getAwarenessContent(household);
         const ex = aw.type === "excluded";
         const tradeoffAreas = (aw.forceTradeoff && aw.tradeoffAreas) ? aw.tradeoffAreas.filter(a => TRADEOFF_OPTIONS[a]) : [];
         const hasTradeoff = tradeoffAreas.length > 0;
         const tradeoffSelected = hasTradeoff ? tradeoffAreas.every(a => !!selectedChoices[a]) : true;
-    // ---- END VERBATIM ----
     const areaLabels = { food: 'Food & Nutrition', healthcare: 'Healthcare', housing: 'Housing', insurance: 'Health Insurance', cashAssistance: 'Cash & Basic Needs', utilities: 'Utilities', childcare: 'Childcare', transportation: 'Transportation', medications: 'Medications', workRequirement: 'Work Requirements', taxCreditLoss: 'Coping with Lost Tax Credits', schoolFood: 'School Meals & Child Nutrition' }
     const apply = () => onChoice(hasTradeoff ? selectedChoices : {}, 0, 0, aw.qualityPenalty || 0)
     return (
@@ -331,7 +325,6 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
 
   // Unaffected
   if (!isAffected) {
-    // ---- BEGIN VERBATIM reference lines 10682-10694 ----
         // For fully undocumented households, "not affected" = "never included" — reframe as exclusion
         const isExclusionFrame = household.fullyUndocumented && !round.isCASpecific;
         const exclusionMessages = {
@@ -345,7 +338,6 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
           "oaa-nutrition": "This family is not eligible for Older Americans Act nutrition programs or LIHEAP. These federal programs require qualified immigration status.",
           "liheap-only": "This family is not eligible for LIHEAP. Federal energy assistance requires qualified immigration status. In California, the CARE/FERA utility discount — which has no immigration status requirement — is their only energy cost relief.",
         };
-    // ---- END VERBATIM ----
     return (
       <div data-sim="round" data-kind="unaffected">
         <CutBand round={round} current={current} total={total} />
@@ -380,10 +372,8 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
   }
 
   // Affected
-  // ---- BEGIN VERBATIM reference lines 10733-10734 ----
       const noTradeoffsNeeded = relevantAreas.length === 0;
       const allSelected = noTradeoffsNeeded || Object.keys(selectedChoices).length >= relevantAreas.length;
-  // ---- END VERBATIM ----
   const apply = () => onChoice(selectedChoices, lostAmount, finalCutPercent)
   const areaName = (area) =>
     ({ healthcare: 'Healthcare', workRequirement: 'Work Verification', medications: 'Medications', insurance: 'Insurance', cashAssistance: 'Losing Cash Assistance', utilities: 'Utilities', taxCreditLoss: 'Coping with Lost Tax Credits', schoolFood: 'School Meals & Child Nutrition' })[area] ||
@@ -392,7 +382,6 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
   const bufferMessages =
     household.caState && (!caBuffer || caBuffer.level !== 'full')
       ? (() => {
-          // ---- BEGIN VERBATIM reference lines 10763-10787 ----
             const bufferMessages = [];
             const keys = Array.isArray(round.programKey) ? round.programKey : [round.programKey];
 
@@ -418,7 +407,6 @@ export default function PolicyRound({ round, household, currentBenefits, onChoic
             if (keys.includes("liheap") && household.caBenefits && household.caBenefits.careDiscount && !(caBuffer && caBuffer.callout)) {
               bufferMessages.push("California's CARE program provides a 32.5% discount on electricity bills — a separate state program that partially offsets LIHEAP cuts.");
             }
-          // ---- END VERBATIM ----
           return bufferMessages
         })()
       : []

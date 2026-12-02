@@ -13,12 +13,9 @@ import styles from './Simulator.module.scss'
 export default function Sources() {
   const [srcOpen, setSrcOpen] = useState(false)
   const stamp = (
-    // ---- BEGIN VERBATIM reference lines 11166-11166 ----
             <p className="text-xs" style={{color: '#0091AD'}}>Data current as of October 2026 (v3.2 — CalFresh, CalWORKs, CalEITC/YCTC, and FPL values computed by the embedded verified engine). Sources include CBO supplemental analysis of H.R. 1, USDA-FNS FY2027 COLA memo, CDSS ACL 26-66 / ACIN I-40-26, FTB 2025 Form 3514, CMS, IRS, KFF, and ITEP.</p>
-    // ---- END VERBATIM ----
   )
   const methodology = (
-    // ---- BEGIN VERBATIM reference lines 11178-11239 ----
                   <div className="bg-white border border-t-0 border-gray-200 rounded-b-xl px-5 py-4 text-xs text-gray-600 leading-relaxed space-y-3">
                     <div>
                       <p className="font-semibold text-gray-700 mb-1">Household profiles</p>
@@ -81,7 +78,6 @@ export default function Sources() {
                       <p className="mt-1">For fully undocumented households, the simulator models exclusion from all federal programs that require qualified immigration status (SNAP, Medicaid, TANF, housing vouchers, LIHEAP, EITC, CTC). Only programs with no status verification (WIC, school meals) are available federally. Rounds that do not affect these families are presented with an exclusion frame ("not affected — because this family was never included") rather than as protection. In California, the three-way Medi-Cal enrollment question produces different benefit values: "whole family" uses the full calculated Medi-Cal value, "children only" uses children's coverage only ($300/child/month), and "no one enrolled" zeros out the benefit entirely. Emergency Medi-Cal is noted but not assigned a dollar value because it cannot be budgeted around.</p>
                     </div>
                   </div>
-    // ---- END VERBATIM ----
   )
   return (
     <section className={styles.cream}>

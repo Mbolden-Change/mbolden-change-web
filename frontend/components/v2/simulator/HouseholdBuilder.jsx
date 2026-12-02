@@ -39,7 +39,6 @@ function Field({ label, htmlFor, children, hint }) {
 }
 
 export default function HouseholdBuilder({ onComplete, onCancel }) {
-  // ---- BEGIN VERBATIM reference lines 9299-9445 ----
       const [step, setStep] = useState(1);
       const [config, setConfig] = useState({
         name: "Your Household",
@@ -187,7 +186,6 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
         };
         onComplete(household);
       };
-  // ---- END VERBATIM ----
 
   let steps = [
     {
@@ -590,10 +588,8 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     },
   ]
 
-  // ---- BEGIN VERBATIM reference lines 9865-9866 ----
       // Insert high-income awareness gate after Step 2 — this becomes the TERMINAL step
       const isAwarenessGateStep = isHighIncome && step === 3;
-  // ---- END VERBATIM ----
   if (isHighIncome) {
     // Replace remaining steps with just the awareness gate
     steps.splice(2, steps.length - 2, {
@@ -640,10 +636,8 @@ export default function HouseholdBuilder({ onComplete, onCancel }) {
     })
   }
 
-  // ---- BEGIN VERBATIM reference lines 9906-9907 ----
       const currentStep = steps[step - 1];
       const isLastStep = step === steps.length;
-  // ---- END VERBATIM ----
 
   return (
     <>

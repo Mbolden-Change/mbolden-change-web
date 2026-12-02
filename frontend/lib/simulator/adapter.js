@@ -7,7 +7,6 @@ import CALEITC_TABLE_2025 from './engine/caleitc-table-2025.json';
 // object stands in for it, so the block below runs unchanged.
 const window = { ENGINE_PARAMS, CALEITC_TABLE_2025 };
 
-// ---- BEGIN VERBATIM reference lines 7622-7680 ----
 window.ENGINE = BenefitsEngine.create(window.ENGINE_PARAMS, window.CALEITC_TABLE_2025);
 window.EngineAdapter = (function () {
   var I = window.ENGINE._internals;
@@ -67,7 +66,6 @@ window.EngineAdapter = (function () {
     }
   };
 })();
-// ---- END VERBATIM ----
 
 export const ENGINE = window.ENGINE;
 export const EngineAdapter = window.EngineAdapter;
