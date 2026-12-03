@@ -1227,6 +1227,34 @@ import { EngineAdapter } from './adapter.js';
       return Math.min(97, base);
     }
 
+    // Equals the "skip preventive care and checkups" tradeoff
+    // (TRADEOFF_OPTIONS.healthcare, skip-checkups: severity 2 x 4 points).
+    const UNINSURED_CHILDREN_PENALTY = 8;
+
+    // The points taken off the starting score when no child is enrolled in
+    // Medi-Cal: a California-mode household with children whose answer to the
+    // Medi-Cal question is "No one enrolled". These are the same households
+    // for which applyCALayer acts on that answer. Otherwise 0.
+    function uninsuredChildrenPenalty(hh) {
+      const applies = hh.caState === true
+        && hh.medicalEnrollment === "none"
+        && (hh.mixedStatus || hh.fullyUndocumented)
+        && hh.children > 0;
+      return applies ? UNINSURED_CHILDREN_PENALTY : 0;
+    }
+
+    // The stability score a run starts from. In California mode the state's
+    // safety net adds a small buffer: 2 points for each California benefit row
+    // above $0, capped at 8. The result never goes above 97.
+    // When no child in the family has health coverage, the run starts 8 points
+    // lower (Minh, December 2, 2026; California mode only). The penalty comes
+    // off after the 97 cap, once, at the start, and the score never goes below 0.
+    function calculateStartingScore(hh, caState) {
+      const bq = hh.baselineQuality || 100;
+      const caBonus = caState ? Math.min(8, Object.keys(hh.caBenefits || {}).filter(k => (hh.caBenefits[k] || 0) > 0).length * 2) : 0;
+      return Math.max(0, Math.min(97, bq + caBonus) - uninsuredChildrenPenalty(hh));
+    }
+
     function generateCustomStory(config) {
       const { name, adults, children, income, mixedStatus, fullyUndocumented, childrenAges, adultsOver65, incomeSource, hasDisabledChild } = config;
       const isElderly = (adultsOver65 || 0) > 0;
@@ -1524,6 +1552,9 @@ export {
   applyCALayer,
   estimateExpenses,
   calculateBaselineQuality,
+  calculateStartingScore,
+  UNINSURED_CHILDREN_PENALTY,
+  uninsuredChildrenPenalty,
   generateCustomStory,
   escapeHtml,
   buildSimulationSummaryHtml,

@@ -26,7 +26,7 @@ From the repo root, with the site running (`npm run build && npm start` in
 ```sh
 node simulator/tests/engine.test.js          # engine rules: 56/56
 node simulator/tests/engine-files.test.js    # the three engine files' sha256
-node simulator/tests/model.test.js           # household model, California layer, questions, CARE limits, summary: 139/139
+node simulator/tests/model.test.js           # household model, California layer, questions, CARE limits, summary, starting score: 187/187
 node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator --motion reduce
 node simulator/tests/snapshot/snapshot.js --url http://localhost:3000/simulator --motion on
 node simulator/tests/keyboard.js http://localhost:3000/simulator
@@ -202,5 +202,12 @@ deployed to.
   callout, the "starts at NN% stability" sentence in the note under it and the
   results chart all show that starting score. The Ramirez family's note has no
   such sentence.
+- In California mode, when no child in the family is enrolled in Medi-Cal (the
+  Ramirez or Chen family with "No one enrolled"), the run starts 8 points
+  lower (`uninsuredChildrenPenalty` in `model.js`, Minh's decision of December
+  2, 2026). Eight is the cost of the "skip preventive care and checkups"
+  tradeoff, and `model.test.js` keeps the two equal. The penalty is taken once,
+  at the start. The household intro's stability callout then adds one sentence
+  saying so. National mode and every other answer are unchanged.
 - Each trajectory point is the stability score at the start of that round (it
   is recorded before the round's penalty).

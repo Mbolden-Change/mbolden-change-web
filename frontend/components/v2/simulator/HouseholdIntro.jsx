@@ -9,6 +9,7 @@ import {
   formatMoney,
   getCashBenefitTotal,
   getExpenseTotal,
+  uninsuredChildrenPenalty,
 } from '@/lib/simulator/model'
 import { TealBand } from './HouseholdSelect'
 import { BudgetBar, Icon, SimButton } from './ui'
@@ -74,6 +75,7 @@ export default function HouseholdIntro({ household, adjustedExpenses, region, st
 
           {household.baselineNote && (
             <Callout icon="alert" tone="yellow" title={`Household Stability: ${shownStability}%`}>
+              {uninsuredChildrenPenalty(household) > 0 && <p>The children have no health coverage, so this family starts at higher risk.</p>}
               <p>{baselineNote}</p>
               <ul className={styles.inlineScale}>
                 <li>75%+ = cushion to absorb shocks</li>

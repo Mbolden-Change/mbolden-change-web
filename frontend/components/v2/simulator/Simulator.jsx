@@ -8,6 +8,7 @@ import {
   TRADEOFF_OPTIONS,
   adjustExpenses,
   applyCALayer,
+  calculateStartingScore,
   getCABufferForRound,
   getCashBenefitTotal,
   getExpenseTotal,
@@ -136,9 +137,7 @@ export default function Simulator() {
           setRegion(region);
           setAdjustedExpenses({ ...selectedHH.expenses });
           setCurrentBenefits({ ...selectedHH.benefits });
-          const bq = selectedHH.baselineQuality || 100;
-          const caBonus = caState ? Math.min(8, Object.keys(selectedHH.caBenefits || {}).filter(k => (selectedHH.caBenefits[k] || 0) > 0).length * 2) : 0;
-          const adjustedBq = Math.min(97, bq + caBonus);
+          const adjustedBq = calculateStartingScore(selectedHH, caState);
           setQualityScore(adjustedBq);
           setAllChoices([]);
           setSkippedRounds([]);
@@ -170,10 +169,7 @@ export default function Simulator() {
         const adj = adjustExpenses(hh.expenses, r);
         setAdjustedExpenses(adj);
         setCurrentBenefits({ ...hh.benefits });
-        const bq = hh.baselineQuality || 100;
-        // CA safety net provides a small stability buffer
-        const caBonus = caState ? Math.min(8, Object.keys(hh.caBenefits || {}).filter(k => (hh.caBenefits[k] || 0) > 0).length * 2) : 0;
-        const adjustedBq = Math.min(97, bq + caBonus);
+        const adjustedBq = calculateStartingScore(hh, caState);
         setQualityScore(adjustedBq); setAllChoices([]); setSkippedRounds([]); setQolHistory([{ label: "Start", score: adjustedBq }]); setCurrentRound(0);
         setScreen("householdIntro");
       }, [household, caState, medicalEnrolledPreFreeze, calworksApplied]);
