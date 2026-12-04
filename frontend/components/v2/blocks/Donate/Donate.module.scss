@@ -149,9 +149,9 @@ $phone: 767px;
 }
 
 // Holiday video (seasonal, switched on in Studio). The video and the copy
-// share one grid cell. The cell is as tall as the copy alone and the video
-// takes that height, so the form never moves: not while the video plays and
-// not when the copy takes its place.
+// share one grid cell. The cell is as tall as the copy alone and the square
+// video fits inside it, so the form never moves: not while the video plays
+// and not when the copy takes its place.
 .holidayStage {
   position: relative;
   display: grid;
@@ -174,23 +174,38 @@ $phone: 767px;
 }
 
 @mixin holiday-on {
+  // Fills the cell, and measures it for the square inside.
   .holidayVideo {
     position: absolute;
     grid-area: 1 / 1;
-    top: 0;
-    left: 0;
+    inset: 0;
     z-index: 1;
     display: block;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  // A square, top left: as tall as the copy where the column is wider than
+  // that (desktop), as wide as the column where it is narrower (phones).
+  .holidayFrame {
+    position: relative;
     overflow: hidden;
     height: 100%;
     max-height: 35rem;
     max-width: 100%;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 1;
     background: var(--brand-black);
-    transition: opacity 0.6s ease;
+    pointer-events: auto;
+  }
 
-    @media (max-width: $phone) {
-      max-height: 32.5rem;
+  @supports (container-type: size) {
+    .holidayVideo {
+      container-type: size;
+    }
+
+    .holidayFrame {
+      width: min(100cqw, 100cqh, 35rem);
+      height: auto;
     }
   }
 

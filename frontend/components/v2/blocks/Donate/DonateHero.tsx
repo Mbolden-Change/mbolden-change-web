@@ -318,62 +318,64 @@ export default function DonateHero({
             )}
             {holiday !== 'done' && holidayId && (
               <div className={classNames(styles.holidayVideo, holiday === 'leaving' && styles.holidayLeaving)}>
-                {/* inert as well: the Mux player would otherwise be a stop for the Tab key. */}
-                <div className={styles.holidayMedia} aria-hidden="true" inert>
-                  {HolidayPlayer && (
-                    <HolidayPlayer
-                      playbackId={holidayId}
-                      poster={holidayPoster(holidayId)}
-                      muted={holidayMuted || holiday === 'leaving'}
-                      onPlaying={onHolidayPlaying}
-                      onWaiting={onHolidayWaiting}
-                      onEnded={onHolidayEnded}
-                      onError={onHolidayError}
-                    />
-                  )}
-                  {/* Covers the player until its first frame plays, and stays if the player is slow to load. */}
-                  {!holidayStarted && (
-                    <img
-                      className={styles.holidayPoster}
-                      src={holidayPoster(holidayId)}
-                      alt=""
-                      // Not fetched where the video doesn't play (the box is hidden there).
-                      loading="lazy"
-                      onError={onHolidayError}
-                    />
+                <div className={styles.holidayFrame}>
+                  {/* inert as well: the Mux player would otherwise be a stop for the Tab key. */}
+                  <div className={styles.holidayMedia} aria-hidden="true" inert>
+                    {HolidayPlayer && (
+                      <HolidayPlayer
+                        playbackId={holidayId}
+                        poster={holidayPoster(holidayId)}
+                        muted={holidayMuted || holiday === 'leaving'}
+                        onPlaying={onHolidayPlaying}
+                        onWaiting={onHolidayWaiting}
+                        onEnded={onHolidayEnded}
+                        onError={onHolidayError}
+                      />
+                    )}
+                    {/* Covers the player until its first frame plays, and stays if the player is slow to load. */}
+                    {!holidayStarted && (
+                      <img
+                        className={styles.holidayPoster}
+                        src={holidayPoster(holidayId)}
+                        alt=""
+                        // Not fetched where the video doesn't play (the box is hidden there).
+                        loading="lazy"
+                        onError={onHolidayError}
+                      />
+                    )}
+                  </div>
+                  {holiday === 'playing' && (
+                    <>
+                      <button
+                        type="button"
+                        className={classNames(styles.holidayButton, styles.holidaySound)}
+                        onClick={toggleHolidaySound}
+                        aria-label={holidayMuted ? 'Turn sound on' : 'Turn sound off'}
+                      >
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" />
+                          {holidayMuted ? (
+                            <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="2" />
+                          ) : (
+                            <path
+                              d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            />
+                          )}
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className={classNames(styles.holidayButton, styles.holidaySkip)}
+                        onClick={skipHoliday}
+                      >
+                        Skip
+                      </button>
+                    </>
                   )}
                 </div>
-                {holiday === 'playing' && (
-                  <>
-                    <button
-                      type="button"
-                      className={classNames(styles.holidayButton, styles.holidaySound)}
-                      onClick={toggleHolidaySound}
-                      aria-label={holidayMuted ? 'Turn sound on' : 'Turn sound off'}
-                    >
-                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" />
-                        {holidayMuted ? (
-                          <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="2" />
-                        ) : (
-                          <path
-                            d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          />
-                        )}
-                      </svg>
-                    </button>
-                    <button
-                      type="button"
-                      className={classNames(styles.holidayButton, styles.holidaySkip)}
-                      onClick={skipHoliday}
-                    >
-                      Skip
-                    </button>
-                  </>
-                )}
               </div>
             )}
             <div
