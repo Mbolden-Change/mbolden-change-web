@@ -148,6 +148,29 @@ export const donateHeroType = defineType({
       type: 'string',
       description: 'Links to the Other Ways to Give section on this page.',
     }),
+    defineField({
+      name: 'showHolidayVideo',
+      title: 'Show holiday video',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Plays the video in place of the heading and intro once per visit, then fades into them. Turn off on January 1.',
+    }),
+    defineField({
+      name: 'holidayVideoPlaybackId',
+      title: 'Holiday video Mux playback ID',
+      type: 'string',
+      description: 'Public playback ID from Mux. Used only when Show holiday video is on.',
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context) => {
+          const id = value?.trim()
+          const on = (context.parent as {showHolidayVideo?: boolean} | undefined)?.showHolidayVideo === true
+          if (!id) return on ? 'Add the Mux playback ID, or turn off Show holiday video.' : true
+          return /^[A-Za-z0-9]+$/.test(id)
+            ? true
+            : 'Use the playback ID only: letters and numbers, no spaces or links.'
+        }),
+    }),
   ],
   preview: {
     select: {title: 'heading', form: 'form.id'},
