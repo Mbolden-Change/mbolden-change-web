@@ -375,6 +375,8 @@ export type DonateHero = {
   showCandidSeal?: boolean;
   badgeText?: string;
   otherWaysLinkText?: string;
+  showHolidayVideo?: boolean;
+  holidayVideoPlaybackId?: string;
 };
 
 export type CampaignBanner = {

@@ -148,6 +148,151 @@ $phone: 767px;
   }
 }
 
+// Holiday video (seasonal, switched on in Studio). The video and the copy
+// share one grid cell. The cell is as tall as the copy alone and the square
+// video fits inside it, so the form never moves: not while the video plays
+// and not when the copy takes its place.
+.holidayStage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// The copy's own column, as .heroCopy lays it out.
+.holidayCopy {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+  min-width: 0;
+}
+
+// Hidden unless this browser plays the video: [data-holiday] is set by the
+// gate script as the page is read, .holidayLive by React once it has started.
+.holidayVideo {
+  display: none;
+}
+
+@mixin holiday-on {
+  // Fills the cell, and measures it for the square inside.
+  .holidayVideo {
+    position: absolute;
+    grid-area: 1 / 1;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  // A square, top left: as tall as the copy where the column is wider than
+  // that (desktop), as wide as the column where it is narrower (phones).
+  .holidayFrame {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    max-height: 35rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+    background: var(--brand-black);
+    pointer-events: auto;
+  }
+
+  @supports (container-type: size) {
+    .holidayVideo {
+      container-type: size;
+    }
+
+    .holidayFrame {
+      width: min(100cqw, 100cqh, 35rem);
+      height: auto;
+    }
+  }
+
+  .holidayLeaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // Still there for search engines and screen readers, only not seen.
+  .holidayHeld {
+    pointer-events: none;
+
+    .rv {
+      opacity: 0;
+      animation: none;
+    }
+  }
+}
+
+.holidayStage[data-holiday='on'] {
+  @include holiday-on;
+}
+
+.holidayLive {
+  @include holiday-on;
+}
+
+// The video failed: the copy is simply there, without the rise.
+.holidayStage .holidayInstant .rv {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.holidayMedia,
+.holidayPoster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.holidayPoster {
+  object-fit: cover;
+}
+
+.holidayButton {
+  position: absolute;
+  bottom: 0.75rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--brand-black);
+  color: var(--brand-white);
+  font-family: var(--font-headline);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--brand-aqua-teal);
+    color: var(--brand-black);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--brand-aqua-teal);
+    outline-offset: 2px;
+  }
+}
+
+.holidaySound {
+  left: 0.75rem;
+  padding: 0;
+}
+
+.holidaySkip {
+  right: 0.75rem;
+}
+
 .formCard {
   display: flex;
   flex-direction: column;

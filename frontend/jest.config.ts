@@ -95,6 +95,7 @@ const config: Config = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
     '^@mux/mux-player-react/lazy$': '<rootDir>/__mocks__/muxPlayerLazy.tsx',
+    '^@mux/mux-player-react$': '<rootDir>/__mocks__/muxPlayer.tsx',
   },
 
   // An array of regexp pattern strings, matched against all module paths before considered 'visible' to the module loader

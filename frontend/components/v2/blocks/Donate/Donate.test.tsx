@@ -3,10 +3,11 @@ import type {FundCards as FundCardsType} from '@/sanity/types'
 import FundCards from './FundCards'
 import GivingOptions, {withEmailLinks} from './GivingOptions'
 import DonorQuote from './DonorQuote'
-import DonateHero from './DonateHero'
+import DonateHero, {HOLIDAY_SEEN_KEY} from './DonateHero'
 import {zeffyEmbedSrc, zeffyPageUrl} from './zeffy'
 
 jest.mock('@/lib/analytics', () => ({trackDonateClick: jest.fn()}))
+jest.mock('@/lib/ga', () => ({...jest.requireActual('@/lib/ga'), gaEvent: jest.fn()}))
 jest.mock('@/sanity/lib/image', () => ({urlFor: jest.fn(), getDimensionsFromRef: jest.fn(() => ({}))}))
 
 // jsdom has <dialog> but not showModal() or close().
@@ -395,5 +396,169 @@ describe('the Other ways to give link in the Donate hero', () => {
     window.history.replaceState(null, '', '/#gateway-fund')
     render(<GivingOptions {...ways} />)
     expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+})
+
+describe('the holiday video in the Donate hero', () => {
+  const hero = {
+    _type: 'donateHero' as const,
+    eyebrow: 'Donate',
+    heading: 'Give Boldly',
+    intro: 'Every donation helps.',
+    form: {_type: 'zeffyForm' as const, id: 'power-bold-solutions'},
+    badgeText: 'Gifts are tax-deductible.',
+    otherWaysLinkText: 'Other ways to give',
+  }
+  const playbackId = 'CiP7O9em3lzgEir017eprS6j9vVZtWczhsfAF1T7z400Q'
+  const srLine = 'A short holiday video from mBOLDen Change plays here.'
+  const gaEvent = jest.requireMock('@/lib/ga').gaEvent as jest.Mock
+  const matchMedia = window.matchMedia
+  const reducedMotion = (matches: boolean) => {
+    window.matchMedia = jest.fn().mockReturnValue({matches}) as unknown as typeof window.matchMedia
+  }
+  const holidayEvents = () => gaEvent.mock.calls.filter(([name]) => name === 'holiday_video').map(([, params]) => params.action)
+
+  beforeEach(() => {
+    reducedMotion(false)
+    window.sessionStorage.clear()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+    window.matchMedia = matchMedia
+  })
+
+  test('switched off, missing, or on without a usable ID: the same markup as before, and no video', () => {
+    const plain = render(<DonateHero {...hero} />).container.innerHTML
+    expect(plain).not.toMatch(/holiday|video|script/i)
+    for (const props of [
+      {showHolidayVideo: false, holidayVideoPlaybackId: playbackId},
+      {holidayVideoPlaybackId: playbackId},
+      {showHolidayVideo: true},
+      {showHolidayVideo: true, holidayVideoPlaybackId: 'https://stream.mux.com/abc'},
+    ]) {
+      expect(render(<DonateHero {...hero} {...props} />).container.innerHTML).toBe(plain)
+    }
+    expect(screen.queryByTestId('mux-player')).toBeNull()
+    expect(window.sessionStorage.getItem(HOLIDAY_SEEN_KEY)).toBeNull()
+  })
+
+  test('switched on with an ID: the video plays muted over the copy, which stays in the page', async () => {
+    const {container} = render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    const poster = container.querySelector('img[src^="https://image.mux.com/"]')
+    expect(poster).toHaveAttribute('src', `https://image.mux.com/${playbackId}/thumbnail.webp?time=0&width=640`)
+    const media = poster!.parentElement!
+    expect(media).toHaveAttribute('aria-hidden', 'true')
+
+    const player = await screen.findByTestId('mux-player')
+    expect(media).toContainElement(player)
+    expect(player).toHaveAttribute('data-playback-id', playbackId)
+    expect(player).toHaveAttribute('data-muted', 'true')
+
+    // The copy is all there, not hidden from screen readers.
+    const heading = screen.getByRole('heading', {level: 1, name: 'Give Boldly'})
+    expect(screen.getByText('Every donation helps.')).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: 'Other ways to give'})).toBeInTheDocument()
+    expect(screen.getByText(srLine)).toBeInTheDocument()
+    expect(heading.closest('[aria-hidden], [inert], [hidden]')).toBeNull()
+
+    // The buttons are outside the hidden part, so they can be reached.
+    const sound = screen.getByRole('button', {name: 'Turn sound on'})
+    expect(sound.closest('[aria-hidden]')).toBeNull()
+    expect(screen.getByRole('button', {name: 'Skip'})).toBeInTheDocument()
+
+    // The poster goes once the first frame plays.
+    fireEvent.playing(player)
+    expect(container.querySelector('img[src^="https://image.mux.com/"]')).toBeNull()
+
+    fireEvent.click(sound)
+    expect(screen.getByRole('button', {name: 'Turn sound off'})).toBeInTheDocument()
+    expect(player).toHaveAttribute('data-muted', 'false')
+    fireEvent.click(screen.getByRole('button', {name: 'Turn sound off'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Turn sound on'}))
+    expect(holidayEvents()).toEqual(['sound_on'])
+  })
+
+  test('reduced motion: no video', () => {
+    reducedMotion(true)
+    const plain = render(<DonateHero {...hero} />).container.innerHTML
+    const {container} = render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    expect(container.innerHTML).toBe(plain)
+    expect(window.sessionStorage.getItem(HOLIDAY_SEEN_KEY)).toBeNull()
+  })
+
+  test('already seen in this visit: no video', () => {
+    window.sessionStorage.setItem(HOLIDAY_SEEN_KEY, '1')
+    const plain = render(<DonateHero {...hero} />).container.innerHTML
+    const {container} = render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    expect(container.innerHTML).toBe(plain)
+  })
+
+  const ways: Array<[string, string, (player: HTMLElement) => void]> = [
+    ['the video ending', 'complete', (player) => fireEvent.ended(player)],
+    ['Skip', 'skip', () => fireEvent.click(screen.getByRole('button', {name: 'Skip'}))],
+    ['keyboard focus moving into the copy', 'skip', () => act(() => screen.getByRole('link', {name: 'Other ways to give'}).focus())],
+  ]
+  test.each(ways)('%s fades to the copy, removes the player and remembers the visit', async (_name, action, end) => {
+    const {container} = render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    const player = await screen.findByTestId('mux-player')
+    fireEvent.playing(player)
+    jest.useFakeTimers()
+
+    end(player)
+    expect(window.sessionStorage.getItem(HOLIDAY_SEEN_KEY)).toBe('1')
+    expect(screen.queryByRole('button', {name: 'Skip'})).toBeNull()
+    expect(screen.queryByText(srLine)).toBeNull()
+    // Still there, fading out.
+    expect(screen.getByTestId('mux-player')).toHaveAttribute('data-muted', 'true')
+
+    act(() => {
+      jest.advanceTimersByTime(600)
+    })
+    expect(screen.queryByTestId('mux-player')).toBeNull()
+    expect(container.querySelector('[aria-hidden="true"]')).toBeNull()
+    expect(screen.getByRole('heading', {level: 1, name: 'Give Boldly'})).toBeInTheDocument()
+    expect(holidayEvents()).toEqual([action])
+  })
+
+  const failures: Array<[string, (container: HTMLElement) => void | Promise<void>]> = [
+    ['the video has not started within 2.5 seconds', () => void act(() => void jest.advanceTimersByTime(2500))],
+    ['the player reports an error', () => void fireEvent.error(screen.getByTestId('mux-player'))],
+    [
+      'the poster cannot load (a wrong playback ID)',
+      (container) => void fireEvent.error(container.querySelector('img[src^="https://image.mux.com/"]')!),
+    ],
+  ]
+  test.each(failures)('%s: straight to the copy, with nothing left of the video', async (_name, fail) => {
+    // The start clock runs from the first render (jsdom has no IntersectionObserver).
+    jest.useFakeTimers()
+    const {container} = render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    await screen.findByTestId('mux-player')
+    await fail(container)
+    expect(screen.queryByTestId('mux-player')).toBeNull()
+    expect(container.querySelector('img[src^="https://image.mux.com/"]')).toBeNull()
+    expect(screen.queryByRole('button', {name: 'Skip'})).toBeNull()
+    expect(screen.getByRole('heading', {level: 1, name: 'Give Boldly'})).toBeInTheDocument()
+    expect(window.sessionStorage.getItem(HOLIDAY_SEEN_KEY)).toBe('1')
+    expect(holidayEvents()).toEqual(['failed'])
+  })
+
+  test('a stall of 4 seconds once playing ends the video; a shorter one does not', async () => {
+    render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    const player = await screen.findByTestId('mux-player')
+    jest.useFakeTimers()
+    fireEvent.playing(player)
+    act(() => void jest.advanceTimersByTime(5000))
+    expect(screen.getByTestId('mux-player')).toBeInTheDocument()
+
+    fireEvent.waiting(player)
+    act(() => void jest.advanceTimersByTime(2000))
+    fireEvent.playing(player)
+    act(() => void jest.advanceTimersByTime(5000))
+    expect(screen.getByTestId('mux-player')).toBeInTheDocument()
+
+    fireEvent.waiting(player)
+    act(() => void jest.advanceTimersByTime(4000))
+    expect(screen.queryByTestId('mux-player')).toBeNull()
+    expect(holidayEvents()).toEqual(['failed'])
   })
 })
