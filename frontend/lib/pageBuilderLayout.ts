@@ -15,6 +15,7 @@ const SECTION_PADDED_BLOCKS = new Set([
   'pillarContainer',
   'boltSteps',
   'featuredIssue',
+  'trackerFeature',
   'wordReel',
   'visionMission',
   'timeline',

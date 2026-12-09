@@ -128,6 +128,8 @@ export default function TopicList({
             return (
               <li
                 key={item._key || index}
+                // Section ID from Studio: /what-were-tackling#health-access lands here.
+                id={item.sectionId || undefined}
                 className={styles.item}
                 data-topic-item
                 style={

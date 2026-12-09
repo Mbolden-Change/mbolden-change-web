@@ -103,3 +103,24 @@ export function trackFunderContactClick(location: FunderContactLocation | string
   track('Funder Contact Click', { location });
   gaEvent('funder_contact_click', { location });
 }
+
+// The Bay Area Medi-Cal Enrollment Tracker (/medi-cal-tracker) and its
+// homepage block. Vercel Web Analytics only, like the search events: which
+// step, which view and which link, and nothing about the visitor.
+const reportedTrackerSteps = new Set<number>();
+
+/** A timeline step was opened: 0 to 11. Once per step per visit. */
+export function trackTrackerStep(step: number) {
+  if (reportedTrackerSteps.has(step)) return;
+  reportedTrackerSteps.add(step);
+  track('Tracker Step', { step });
+}
+
+export function trackTrackerLens(lens: 'language' | 'undocumented') {
+  track('Tracker Lens', { lens });
+}
+
+/** A click on the homepage block: its map or one of its two buttons. */
+export function trackTrackerFeatureClick(target: 'map' | 'primary' | 'secondary') {
+  track('Tracker Feature Click', { target });
+}

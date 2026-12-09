@@ -4,6 +4,7 @@ import {SearchIcon} from '@sanity/icons'
 /** Pages built in code, which have no document of their own to hold keywords. */
 export const CODE_PAGES = [
   {title: 'Safety Net Simulator (/simulator)', value: '/simulator'},
+  {title: 'Bay Area Medi-Cal Enrollment Tracker (/medi-cal-tracker)', value: '/medi-cal-tracker'},
   {title: 'Request for Funds (/legal-providers)', value: '/legal-providers'},
   {title: 'Building the Road to Systemic Equity (/building-the-road)', value: '/building-the-road'},
 ]
@@ -38,7 +39,7 @@ export const searchSettingsType = defineType({
       title: 'Search keywords for pages built in code',
       type: 'array',
       description:
-        'The Simulator, the Request for Funds form and Building the Road have no page in Studio, so their search keywords live here. Visitors never see them.',
+        'The Simulator, the Medi-Cal Enrollment Tracker, the Request for Funds form and Building the Road have no page in Studio, so their search keywords live here. The tracker also has keywords set in code; words added here are added to them. Visitors never see them.',
       of: [
         defineArrayMember({
           name: 'codePage',

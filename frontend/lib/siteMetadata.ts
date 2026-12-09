@@ -14,13 +14,14 @@ export function openGraphFor({
   title = 'mBOLDen Change',
   description = SITE_DESCRIPTION,
   path = '',
-}: { title?: string; description?: string; path?: string } = {}): Metadata['openGraph'] {
+  image = OG_IMAGE,
+}: { title?: string; description?: string; path?: string; image?: typeof OG_IMAGE } = {}): Metadata['openGraph'] {
   return {
     title,
     description,
     url: `${SITE_ORIGIN}${path}`,
     siteName: 'mBOLDen Change',
-    images: [OG_IMAGE],
+    images: [image],
     type: 'website',
   };
 }
@@ -28,12 +29,13 @@ export function openGraphFor({
 export function twitterFor({
   title = 'mBOLDen Change',
   description = SITE_DESCRIPTION,
-}: { title?: string; description?: string } = {}): Metadata['twitter'] {
+  image = OG_IMAGE,
+}: { title?: string; description?: string; image?: typeof OG_IMAGE } = {}): Metadata['twitter'] {
   return {
     card: 'summary_large_image',
     title,
     description,
-    images: [OG_IMAGE.url],
+    images: [image.url],
   };
 }
 

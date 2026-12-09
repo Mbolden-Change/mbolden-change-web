@@ -43,7 +43,8 @@ export function assembleIndex({sanity, posts = [], action = [], now = new Date()
   )
   const sanityUrls = new Set(fromSanity.entries.map((entry) => entry.url))
   const codePages = CODE_PAGES.filter((page) => !sanityUrls.has(page.url)).map((page) => {
-    const keywords = codeKeywords.get(page.url) ?? []
+    // The page's own keywords (codePages.ts), then any added in Studio.
+    const keywords = [...new Set([...(page.keywords ?? []), ...(codeKeywords.get(page.url) ?? [])])]
     return keywords.length ? {...page, keywords} : page
   })
 

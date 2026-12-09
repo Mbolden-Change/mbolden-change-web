@@ -71,6 +71,11 @@ $accents:
   border-top: 3px solid var(--brand-fuchsia);
 }
 
+// A topic with a Section ID: a link to it stops below the sticky header.
+.item[id] {
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
+}
+
 @for $i from 1 through 3 {
   .item:nth-child(#{$i}) {
     border-top-color: list.nth($accents, $i);

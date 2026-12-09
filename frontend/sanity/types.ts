@@ -31,6 +31,8 @@ export type PageBuilder = Array<{
   _key: string;
 } & FeaturedIssue | {
   _key: string;
+} & TrackerFeature | {
+  _key: string;
 } & FocusAreas | {
   _key: string;
 } & WordReel | {
@@ -625,6 +627,18 @@ export type FocusAreas = {
   linkLabel?: string;
 };
 
+export type TrackerFeature = {
+  _type: "trackerFeature";
+  enabled?: boolean;
+  eyebrow?: string;
+  headline: string;
+  body?: string;
+  primaryLink?: InternalOrExternalLink;
+  secondaryLink?: InternalOrExternalLink;
+  mapCaption?: string;
+  searchKeywords?: Array<string>;
+};
+
 export type FeaturedIssue = {
   _type: "featuredIssue";
   eyebrow?: string;
@@ -876,6 +890,7 @@ export type TopicListItem = {
   _type: "topicListItem";
   title: string;
   body: string;
+  sectionId?: string;
   accent?: "teal" | "fuchsia" | "yellow";
   link?: InternalOrExternalLink;
   initiative?: {
@@ -2454,7 +2469,7 @@ export type SearchSettings = {
     _key: string;
   } & InternalOrExternalLink>;
   codePageKeywords?: Array<{
-    path: "/simulator" | "/legal-providers" | "/building-the-road";
+    path: "/simulator" | "/medi-cal-tracker" | "/legal-providers" | "/building-the-road";
     searchKeywords?: Array<string>;
     _type: "codePage";
     _key: string;
@@ -2595,5 +2610,5 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = PageBuilder | StatementCards | NewsRecord | MediaContact | ThenNow | StatBand | SectionHeading | RequirementCards | PunchLine | PullQuote | Checklist | ResourceLibrary | PartnerResources | FeaturedGuide | ZeffyForm | GivingOptions | FundCards | DonorQuote | DonateHero | CampaignBanner | ProcessLoop | PageTeaser | FunderCta | ColorBlockHero | CaseStudyCards | SubstackPostList | PointOfView | PointOfViewPost | PolicyText | PolicyTable | GetInTouch | Timeline | TimelineMilestone | VisionMission | WordReelWord | WordReel | FocusAreas | FeaturedIssue | FeaturedIssueStat | BoltSteps | BoltStep | ToolCards | ToolCard | StoryHighlight | ResourceList | ResourceListItem | StackedEntry | StackedEntryFeature | StackedEntries | TopicList | TopicListItem | Leadership | Person | PageHeader | Pillars | ImpactHero | Faq | TextMedia | HolidayCard | CaseStudyHighlight | CardGallery | Card | Tab | TabsContainer | TestimonialCard | TestimonialsCarousel | ResourceBanner | StatementBanner | InternalOrExternalLink | FiftyFifty | RichText | Hero | HeroCarousel | Letter | Slug | EmployerGuide | ProgramCaseStudy | SanityImageCrop | SanityImageHotspot | SiteSettings | Report | PopUpModal | CaseStudy | Header | PillarCard | PillarContainer | Footer | Page | Statement | SearchSettings | PdfDocument | NewsItem | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = PageBuilder | StatementCards | NewsRecord | MediaContact | ThenNow | StatBand | SectionHeading | RequirementCards | PunchLine | PullQuote | Checklist | ResourceLibrary | PartnerResources | FeaturedGuide | ZeffyForm | GivingOptions | FundCards | DonorQuote | DonateHero | CampaignBanner | ProcessLoop | PageTeaser | FunderCta | ColorBlockHero | CaseStudyCards | SubstackPostList | PointOfView | PointOfViewPost | PolicyText | PolicyTable | GetInTouch | Timeline | TimelineMilestone | VisionMission | WordReelWord | WordReel | FocusAreas | TrackerFeature | FeaturedIssue | FeaturedIssueStat | BoltSteps | BoltStep | ToolCards | ToolCard | StoryHighlight | ResourceList | ResourceListItem | StackedEntry | StackedEntryFeature | StackedEntries | TopicList | TopicListItem | Leadership | Person | PageHeader | Pillars | ImpactHero | Faq | TextMedia | HolidayCard | CaseStudyHighlight | CardGallery | Card | Tab | TabsContainer | TestimonialCard | TestimonialsCarousel | ResourceBanner | StatementBanner | InternalOrExternalLink | FiftyFifty | RichText | Hero | HeroCarousel | Letter | Slug | EmployerGuide | ProgramCaseStudy | SanityImageCrop | SanityImageHotspot | SiteSettings | Report | PopUpModal | CaseStudy | Header | PillarCard | PillarContainer | Footer | Page | Statement | SearchSettings | PdfDocument | NewsItem | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;

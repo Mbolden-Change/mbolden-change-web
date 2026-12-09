@@ -186,6 +186,11 @@ export const PAGE_QUERY = defineQuery(`
       ...,
       link${INTERNAL_OR_EXTERNAL_LINK}
     },
+    _type == "trackerFeature" => {
+      ...,
+      primaryLink${INTERNAL_OR_EXTERNAL_LINK},
+      secondaryLink${INTERNAL_OR_EXTERNAL_LINK}
+    },
     _type == "donateHero" => {
       ...,
       "charityBadge": *[_id == "siteSettings"][0].charityBadge,

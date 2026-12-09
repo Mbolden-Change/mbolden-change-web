@@ -110,6 +110,21 @@
   margin-top: -30px;
 }
 
+// On the narrowest phones (320px) the megaphone figure is wider than the
+// screen allows: size it by the card's width instead and keep its shape.
+// Wider screens are unchanged.
+@media (max-width: 359px) {
+  .fig,
+  .build {
+    width: min(100%, calc(170px * var(--fig-ratio)));
+    height: auto;
+  }
+
+  .build {
+    width: min(100%, calc(200px * var(--fig-ratio)));
+  }
+}
+
 .sway {
   position: absolute;
   inset: 0;
