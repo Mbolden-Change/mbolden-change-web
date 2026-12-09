@@ -22,6 +22,15 @@ export const topicListItemType = defineType({
       validation: (Rule) => Rule.required().error('Topic body is required.'),
     }),
     defineField({
+      name: 'sectionId',
+      title: 'Section ID (for links)',
+      type: 'string',
+      description:
+        'Optional unique name for links that land on this topic. Use lowercase words separated by hyphens, such as health-access. The address is then the page plus #health-access, for example /what-were-tackling#health-access.',
+      validation: (Rule) =>
+        Rule.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).error('Use lowercase letters, numbers, and hyphens.'),
+    }),
+    defineField({
       name: 'accent',
       title: 'Accent color',
       type: 'string',

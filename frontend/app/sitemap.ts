@@ -56,7 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     // Pages built in code rather than in Studio. A Studio page with the same
     // address is dropped below so no URL is listed twice.
-    const codePages: MetadataRoute.Sitemap = ['/building-the-road', '/legal-providers', '/simulator', POSTS_PATH].map(
+    const codePages: MetadataRoute.Sitemap = ['/building-the-road', '/legal-providers', '/medi-cal-tracker', '/simulator', POSTS_PATH].map(
       (path) => ({
         url: `${baseUrl}${path}`,
         lastModified: new Date(),

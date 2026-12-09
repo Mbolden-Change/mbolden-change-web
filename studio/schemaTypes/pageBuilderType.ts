@@ -37,6 +37,10 @@ export const pageBuilderType = defineType({
       title: 'Featured Issue',
     }),
     defineArrayMember({
+      type: 'trackerFeature',
+      title: 'Medi-Cal Tracker Feature',
+    }),
+    defineArrayMember({
       type: 'focusAreas',
       title: 'Focus Areas',
     }),

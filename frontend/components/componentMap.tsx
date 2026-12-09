@@ -113,6 +113,9 @@ const componentMap: ComponentsMap = {
   featuredIssue: dynamic(
     () => import('@/components/v2/blocks/FeaturedIssue/FeaturedIssue'),
   ),
+  trackerFeature: dynamic(
+    () => import('@/components/v2/blocks/TrackerFeature/TrackerFeature'),
+  ),
   focusAreas: dynamic(
     () => import('@/components/v2/blocks/FocusAreas/FocusAreas'),
   ),

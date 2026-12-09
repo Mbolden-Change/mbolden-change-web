@@ -208,6 +208,14 @@ function entriesFromPage(
 
     if (type === 'campaignBanner' && block.enabled !== true) continue
 
+    // The Medi-Cal Tracker block: nothing when it is switched off.
+    if (type === 'trackerFeature') {
+      if (block.enabled !== true) continue
+      extractText(block, own)
+      keywords.push(...keywordsOf(block.searchKeywords))
+      continue
+    }
+
     if (type === 'leadership') {
       const invite = block.invite as Record<string, unknown> | undefined
       const inviteId = str(invite?.sectionId)

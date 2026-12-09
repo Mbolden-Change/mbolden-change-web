@@ -40,10 +40,21 @@ export const pageType = defineType({
       type: 'pageBuilder',
       validation: (Rule) =>
         Rule.custom((value) => {
-          const sections = (value ?? []) as Array<{_type?: string; sectionId?: string}>
+          const sections = (value ?? []) as Array<{
+            _type?: string
+            sectionId?: string
+            items?: Array<{sectionId?: string}>
+          }>
+          // Text & Media sections and Topic List topics share one set of addresses.
           const ids = sections
-            .filter((block) => block._type === 'textMedia' && block.sectionId)
-            .map((block) => block.sectionId)
+            .flatMap((block) =>
+              block._type === 'textMedia'
+                ? [block.sectionId]
+                : block._type === 'topicList'
+                  ? (block.items ?? []).map((item) => item?.sectionId)
+                  : [],
+            )
+            .filter(Boolean)
           return new Set(ids).size === ids.length
             ? true
             : 'Section IDs must be unique on this page.'

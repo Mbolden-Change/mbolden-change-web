@@ -1,3 +1,4 @@
+import type {CSSProperties} from 'react'
 import classNames from 'classnames'
 import type {BoltStep} from '@/sanity/types'
 import {getDimensionsFromRef, urlFor} from '@/sanity/lib/image'
@@ -33,7 +34,8 @@ export function Illustration({step, classes = styles}: {step: BoltStep; classes?
   return (
     <div
       className={classNames(classes.fig, classes[step.motion])}
-      style={{aspectRatio: `${width} / ${height}`}}
+      // --fig-ratio lets a layout size the figure by width (the cards do, on narrow phones).
+      style={{aspectRatio: `${width} / ${height}`, '--fig-ratio': width / height} as CSSProperties}
       role="img"
       aria-label={step.alt}
     >

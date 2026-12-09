@@ -5,6 +5,9 @@ import type {SearchEntry} from './types'
  * each page's own metadata (app/<page>/page.tsx); codePages.test.ts fails if
  * they drift apart. /point-of-view is a Studio page, so it is indexed with
  * the other pages.
+ *
+ * `keywords` are search words set here in code. Words added in Studio (Search
+ * settings) are added to them.
  */
 export const CODE_PAGES: SearchEntry[] = [
   {
@@ -15,6 +18,29 @@ export const CODE_PAGES: SearchEntry[] = [
       'Follow a household through federal safety net cuts and face the tradeoffs real families face when benefits are reduced.',
     group: 'Resources',
     location: 'Resources › Tool',
+  },
+  {
+    id: 'code:/medi-cal-tracker',
+    url: '/medi-cal-tracker',
+    title: 'Bay Area Medi-Cal Enrollment Tracker',
+    summary:
+      'Track Medi-Cal enrollment in Santa Clara, San Mateo, San Francisco and Alameda counties since January 2025, by language and for undocumented children and adults, alongside the federal and state policy changes. A beta public-education tool from mBOLDen Change.',
+    group: 'Resources',
+    location: 'Resources › Tool',
+    keywords: [
+      'Medi-Cal',
+      'Medicaid',
+      'enrollment',
+      'tracker',
+      'immigrant health coverage',
+      'undocumented children',
+      'health equity',
+      'Santa Clara',
+      'San Mateo',
+      'San Francisco',
+      'Alameda',
+      'DHCS',
+    ],
   },
   {
     id: 'code:/legal-providers',
