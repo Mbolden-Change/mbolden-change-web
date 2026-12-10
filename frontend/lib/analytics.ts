@@ -105,8 +105,8 @@ export function trackFunderContactClick(location: FunderContactLocation | string
 }
 
 // The Bay Area Medi-Cal Enrollment Tracker (/medi-cal-tracker) and its
-// homepage block. Vercel Web Analytics only, like the search events: which
-// step, which view and which link, and nothing about the visitor.
+// homepage block. These three go to Vercel Web Analytics only, like the search
+// events: which step, which view and which link, and nothing about the visitor.
 const reportedTrackerSteps = new Set<number>();
 
 /** A timeline step was opened: 0 to 11. Once per step per visit. */
@@ -123,4 +123,47 @@ export function trackTrackerLens(lens: 'language' | 'undocumented') {
 /** A click on the homepage block: its map or one of its two buttons. */
 export function trackTrackerFeatureClick(target: 'map' | 'primary' | 'secondary') {
   track('Tracker Feature Click', { target });
+}
+
+// Google Analytics: one `tracker_engaged` per page view of the tracker, for
+// the Google Ad Grants conversion. Vercel Web Analytics gets nothing new.
+export type TrackerEngagedTrigger = 'steps' | 'about' | 'feedback'
+
+/** Distinct timeline steps a reader opens before it counts as engaged. */
+export const TRACKER_ENGAGED_STEPS = 3
+
+/** The tracker's feedback email link, however the address is cased or extended (?subject=…). */
+export const TRACKER_FEEDBACK_SELECTOR = 'a[href^="mailto:info@mboldenchange.org" i]'
+/** The links that open "About this tracker and its sources". */
+export const TRACKER_ABOUT_SELECTOR = 'a[href="#about"]'
+
+/**
+ * One per page view: call it when the tracker mounts. The event goes out the
+ * first time the reader has opened three different steps, opens About or
+ * clicks the feedback email link, and never again on that page view. It
+ * carries which of the three came first and nothing else: no county, language
+ * or view. Google Analytics gets nothing after Decline or with Global Privacy
+ * Control on.
+ */
+export function createTrackerEngagement() {
+  const opened = new Set<number>()
+  let sent = false
+  const send = (trigger: TrackerEngagedTrigger) => {
+    if (sent) return
+    sent = true
+    gaEvent('tracker_engaged', {trigger})
+  }
+  return {
+    /** A timeline step was opened. The step the page starts on is never reported here. */
+    step(step: number) {
+      opened.add(step)
+      if (opened.size >= TRACKER_ENGAGED_STEPS) send('steps')
+    },
+    /** A click anywhere in the tracker: counts only on the About and feedback links. */
+    click(target: EventTarget | null) {
+      if (!(target instanceof Element)) return
+      if (target.closest(TRACKER_ABOUT_SELECTOR)) send('about')
+      else if (target.closest(TRACKER_FEEDBACK_SELECTOR)) send('feedback')
+    },
+  }
 }

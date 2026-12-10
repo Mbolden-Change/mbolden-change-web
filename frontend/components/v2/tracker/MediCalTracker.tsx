@@ -15,7 +15,7 @@ import {
   SCHEDULED,
   TIMELINE,
 } from '@/content/medi-cal-tracker/timeline'
-import {trackTrackerLens, trackTrackerStep} from '@/lib/analytics'
+import {createTrackerEngagement, trackTrackerLens, trackTrackerStep} from '@/lib/analytics'
 import {mountTracker, type LangData, type SeriesData} from './engine'
 import styles from './MediCalTracker.module.scss'
 
@@ -35,17 +35,29 @@ export default function MediCalTracker() {
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!root.current) return
-    return mountTracker(root.current, {
+    const el = root.current
+    if (!el) return
+    // Google Analytics: one tracker_engaged for this page view.
+    const engagement = createTrackerEngagement()
+    const onClick = (event: MouseEvent) => engagement.click(event.target)
+    el.addEventListener('click', onClick)
+    const unmount = mountTracker(el, {
       series: series as SeriesData,
       lang: lang as LangData,
       geo,
       timeline: TIMELINE,
       latestStep: LATEST_STEP,
       notes: NOTES,
-      onStep: trackTrackerStep,
+      onStep: (step) => {
+        trackTrackerStep(step)
+        engagement.step(step)
+      },
       onLens: trackTrackerLens,
     })
+    return () => {
+      el.removeEventListener('click', onClick)
+      unmount()
+    }
   }, [])
 
   return (
