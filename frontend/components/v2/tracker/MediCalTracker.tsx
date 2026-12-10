@@ -301,7 +301,7 @@ export default function MediCalTracker() {
             (ages 0 to 18), minus SB 75 children. Adults: DHCS, Medi-Cal Adult Full Scope Expansion Programs (ages 19 to 25, 26 to 49
             and 50 and up). All files come from the California Health and Human Services Open Data Portal, latest versions as of
             December 9, 2026. Language counts end in August 2026 because DHCS pulled its September and October 2026 counts on October
-            7, 2026, before most enrollments for those months were processed. Punjabi and Hindi are not shown because DHCS began
+            7, 2026, before most enrollments for those months were processed. DHCS did not publish October 2025 counts by language or age group; dashed segments on the chart bridge that month. Punjabi and Hindi are not shown because DHCS began
             reporting them separately in July 2025. Groups under 100 people are left out of the language list. Policy dates come from
             DHCS, the state budget, the Federal Register and federal court records. Statewide figures sum California’s 58 counties;
             DHCS suppresses some small-county cells, so statewide language totals may run slightly low.

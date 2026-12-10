@@ -324,12 +324,26 @@ export function mountTracker(root: HTMLElement, options: TrackerOptions): () => 
       })
       return d
     }
+    // Dashed bridges over months with no count (October 2025 in the language data):
+    // from the last point before each gap to the first point after it.
+    const br = (arr: Counts) => {
+      let d = ''
+      let last = -1
+      arr.forEach((v, j) => {
+        if (v == null) return
+        if (last >= 0 && j - last > 1) d += 'M' + x(last).toFixed(1) + ',' + y(arr[last] as number).toFixed(1) + 'L' + x(j).toFixed(1) + ',' + y(v).toFixed(1)
+        last = j
+      })
+      return d
+    }
     const xb = x(M.indexOf(BASE))
     let g = ''
     for (let v = Math.ceil(lo / 10) * 10; v <= hi; v += 10)
       g += `<line x1="${L}" x2="${L + iw}" y1="${y(v)}" y2="${y(v)}" stroke="#3a3641" stroke-width="${v === 100 ? 1.4 : 0.7}"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" fill="#a9a2b0" text-anchor="end">${v}</text>`
     g += `<line x1="${xb}" x2="${xb}" y1="${T}" y2="${T + ih}" stroke="#a9a2b0" stroke-dasharray="2 3"/><text x="${xb}" y="${H - 4}" font-size="11" fill="#a9a2b0" text-anchor="middle">Jan 2025 = 100</text><text x="${L}" y="${H - 4}" font-size="11" fill="#a9a2b0">2024</text>`
+    if (s.cmp && br(c)) g += `<path d="${br(c)}" fill="none" stroke="#a9a2b0" stroke-width="1.5" stroke-dasharray="2 4"/>`
     if (s.cmp) g += `<path d="${ln(c)}" fill="none" stroke="#a9a2b0" stroke-width="2" stroke-dasharray="5 4"/>`
+    if (br(a)) g += `<path d="${br(a)}" fill="none" stroke="${ACC[s.rk]}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity="0.85"/>`
     g += `<path d="${ln(a)}" fill="none" stroke="${ACC[s.rk]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
     let jj = M.indexOf(TL[i])
     if (jj < 0) jj = M.length - 1
