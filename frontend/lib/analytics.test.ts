@@ -1,10 +1,12 @@
 import {track} from '@vercel/analytics'
 import {
+  createTrackerEngagement,
   funderContactLocation,
   GATEWAY_EMAIL_SELECTOR,
   gatewayEmailLink,
   trackFunderContactClick,
   trackGatewayEmailClick,
+  trackTrackerStep,
 } from './analytics'
 import {CONSENT_KEY, resetGaForTests, saveConsentChoice, startGa} from './ga'
 
@@ -141,5 +143,101 @@ describe('funder contact links', () => {
     trackFunderContactClick('process_loop')
     expect(events('funder_contact_click')).toHaveLength(0)
     expect(track).toHaveBeenCalledWith('Funder Contact Click', {location: 'process_loop'})
+  })
+})
+
+describe('tracker_engaged', () => {
+  const page = () => {
+    document.body.innerHTML =
+      '<button id="next">Next</button><a id="about" href="#about"><span>About this tracker and its sources</span></a>' +
+      '<a id="mail" href="mailto:info@mboldenchange.org">info@mboldenchange.org</a><a id="other" href="mailto:sue@mboldenchange.org">sue</a>'
+    return (selector: string) => document.querySelector(selector)
+  }
+
+  it('sends nothing until the third different step, then once and never again', () => {
+    startGa()
+    const engagement = createTrackerEngagement()
+    engagement.step(1)
+    engagement.step(2)
+    engagement.step(1)
+    engagement.step(2)
+    expect(events('tracker_engaged')).toHaveLength(0)
+    engagement.step(5)
+    expect(events('tracker_engaged')).toHaveLength(1)
+    expect(events('tracker_engaged')[0][2]).toMatchObject({trigger: 'steps'})
+    const $ = page()
+    engagement.step(6)
+    engagement.click($('#about'))
+    engagement.click($('#mail'))
+    expect(events('tracker_engaged')).toHaveLength(1)
+  })
+
+  it('reports About when it comes first', () => {
+    startGa()
+    const $ = page()
+    const engagement = createTrackerEngagement()
+    engagement.click($('#next'))
+    engagement.click($('#other'))
+    engagement.click(null)
+    expect(events('tracker_engaged')).toHaveLength(0)
+    engagement.click($('#about span'))
+    engagement.click($('#mail'))
+    ;[1, 2, 3].forEach(engagement.step)
+    expect(events('tracker_engaged')).toHaveLength(1)
+    expect(events('tracker_engaged')[0][2]).toMatchObject({trigger: 'about'})
+  })
+
+  it('reports the feedback email link when it comes first, without the address', () => {
+    startGa()
+    const $ = page()
+    const engagement = createTrackerEngagement()
+    engagement.click($('#mail'))
+    engagement.click($('#about'))
+    expect(events('tracker_engaged')).toHaveLength(1)
+    expect(events('tracker_engaged')[0][2]).toMatchObject({trigger: 'feedback'})
+    expect(JSON.stringify(events('tracker_engaged')[0][2])).not.toMatch(/mailto|info@/i)
+  })
+
+  it('counts again on the next page view', () => {
+    startGa()
+    const $ = page()
+    createTrackerEngagement().click($('#about'))
+    createTrackerEngagement().click($('#mail'))
+    expect(events('tracker_engaged').map((call) => (call[2] as {trigger: string}).trigger)).toEqual(['about', 'feedback'])
+  })
+
+  it('sends only the trigger and the page address', () => {
+    startGa()
+    createTrackerEngagement().click(page()('#about'))
+    expect(Object.keys(events('tracker_engaged')[0][2] as object).sort()).toEqual(['page_location', 'page_referrer', 'trigger'])
+  })
+
+  it('sends nothing with Global Privacy Control on', () => {
+    setGpc(true)
+    startGa()
+    const engagement = createTrackerEngagement()
+    ;[1, 2, 3].forEach(engagement.step)
+    expect(events('tracker_engaged')).toHaveLength(0)
+  })
+
+  it('sends nothing after Decline in an EU time zone, or before a choice there', () => {
+    setTimezone('Europe/Paris')
+    startGa()
+    createTrackerEngagement().click(page()('#about'))
+    saveConsentChoice('denied')
+    createTrackerEngagement().click(page()('#mail'))
+    expect(events('tracker_engaged')).toHaveLength(0)
+  })
+
+  it('leaves the Vercel step event as it was: once per step per visit', () => {
+    startGa()
+    trackTrackerStep(4)
+    trackTrackerStep(4)
+    trackTrackerStep(7)
+    expect((track as jest.Mock).mock.calls.filter((call) => call[0] === 'Tracker Step')).toEqual([
+      ['Tracker Step', {step: 4}],
+      ['Tracker Step', {step: 7}],
+    ])
+    expect(events('tracker_engaged')).toHaveLength(0)
   })
 })
