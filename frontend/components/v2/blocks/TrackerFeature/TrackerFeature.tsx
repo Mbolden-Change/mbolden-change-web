@@ -223,7 +223,7 @@ export default function TrackerFeature({enabled, eyebrow, headline, body, primar
               )}
               {hasSecondary && secondaryLink && (
                 <span onClickCapture={() => trackTrackerFeatureClick('secondary')}>
-                  <TextLink link={secondaryLink} color="black" arrow />
+                  <TextLink link={secondaryLink} color="black" arrow className={styles.secondary} />
                 </span>
               )}
             </div>

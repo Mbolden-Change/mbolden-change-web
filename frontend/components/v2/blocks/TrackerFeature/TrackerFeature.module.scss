@@ -82,6 +82,16 @@ $breakpoint: 900px;
   letter-spacing: 0.06em;
 }
 
+// The text link beside it: underlined along its whole length, with the arrow
+// on the text's baseline. (The shared link underlines a quarter until hover.)
+.actions .secondary {
+  align-items: baseline;
+
+  > span:first-child::after {
+    transform: none;
+  }
+}
+
 .panel {
   box-sizing: border-box;
   padding: 1.25rem;
