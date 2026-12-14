@@ -10,13 +10,17 @@ type HeroVideoProps = {
   source: VideoSource
   title: string
   cover: ReturnType<typeof getPilotImage>
+  /** The cover's width on screen, for the browser's choice of image file. */
+  sizes?: string
+  /** Called once, when someone presses play. */
+  onPlay?: () => void
 }
 
 /**
  * Click-to-load YouTube or Mux video, as in the pilot pop-ups: until someone
  * presses play only our cover shows and nothing loads from YouTube or Mux.
  */
-export default function HeroVideo({source, title, cover}: HeroVideoProps) {
+export default function HeroVideo({source, title, cover, sizes = '(min-width: 900px) 620px, 100vw', onPlay}: HeroVideoProps) {
   const [playing, setPlaying] = useState(false)
   const frameRef = useRef<HTMLDivElement>(null)
 
@@ -45,14 +49,17 @@ export default function HeroVideo({source, title, cover}: HeroVideoProps) {
     <button
       type="button"
       className={styles.cover}
-      onClick={() => setPlaying(true)}
+      onClick={() => {
+        onPlay?.()
+        setPlaying(true)
+      }}
       aria-label={`Play video: ${title}`}
     >
       {cover ? (
         <img
           src={cover.src}
           srcSet={cover.srcSet}
-          sizes="(min-width: 900px) 620px, 100vw"
+          sizes={sizes}
           alt=""
           className={styles.coverImage}
           style={{'--image-focus': cover.focus} as CSSProperties}

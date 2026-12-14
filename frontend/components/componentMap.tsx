@@ -116,6 +116,9 @@ const componentMap: ComponentsMap = {
   trackerFeature: dynamic(
     () => import('@/components/v2/blocks/TrackerFeature/TrackerFeature'),
   ),
+  videoFeature: dynamic(
+    () => import('@/components/v2/blocks/VideoFeature/VideoFeature'),
+  ),
   focusAreas: dynamic(
     () => import('@/components/v2/blocks/FocusAreas/FocusAreas'),
   ),

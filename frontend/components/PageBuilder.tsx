@@ -11,10 +11,12 @@ export function PageBuilder({ content }: PageBuilderProps) {
     return null;
   }
 
-  // A switched-off Campaign Banner renders nothing, so it mustn't count as a
-  // block either: the blocks around it lay out as if it weren't there.
+  // A switched-off Campaign Banner or Video Feature renders nothing, so it
+  // mustn't count as a block either: the blocks around it lay out as if it
+  // weren't there.
   content = content.filter(
-    (block) => !(block._type === 'campaignBanner' && !block.enabled),
+    (block) =>
+      !((block._type === 'campaignBanner' || block._type === 'videoFeature') && !block.enabled),
   ) as PageBuilderType;
 
   const lastIndex = content.length - 1;
