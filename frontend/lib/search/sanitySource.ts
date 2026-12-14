@@ -206,7 +206,7 @@ function entriesFromPage(
       continue
     }
 
-    if (type === 'campaignBanner' && block.enabled !== true) continue
+    if ((type === 'campaignBanner' || type === 'videoFeature') && block.enabled !== true) continue
 
     // The Medi-Cal Tracker block: nothing when it is switched off.
     if (type === 'trackerFeature') {

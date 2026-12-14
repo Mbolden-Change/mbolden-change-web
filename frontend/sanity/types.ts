@@ -33,6 +33,8 @@ export type PageBuilder = Array<{
   _key: string;
 } & TrackerFeature | {
   _key: string;
+} & VideoFeature | {
+  _key: string;
 } & FocusAreas | {
   _key: string;
 } & WordReel | {
@@ -625,6 +627,31 @@ export type FocusAreas = {
     [internalGroqTypeReferenceTo]?: "page";
   };
   linkLabel?: string;
+};
+
+export type VideoFeature = {
+  _type: "videoFeature";
+  enabled?: boolean;
+  sectionId: string;
+  eyebrow?: string;
+  headline: string;
+  body?: string;
+  muxPlaybackId: string;
+  cover?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  button?: InternalOrExternalLink;
+  background?: "teal" | "cream";
 };
 
 export type TrackerFeature = {
@@ -2610,5 +2637,5 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = PageBuilder | StatementCards | NewsRecord | MediaContact | ThenNow | StatBand | SectionHeading | RequirementCards | PunchLine | PullQuote | Checklist | ResourceLibrary | PartnerResources | FeaturedGuide | ZeffyForm | GivingOptions | FundCards | DonorQuote | DonateHero | CampaignBanner | ProcessLoop | PageTeaser | FunderCta | ColorBlockHero | CaseStudyCards | SubstackPostList | PointOfView | PointOfViewPost | PolicyText | PolicyTable | GetInTouch | Timeline | TimelineMilestone | VisionMission | WordReelWord | WordReel | FocusAreas | TrackerFeature | FeaturedIssue | FeaturedIssueStat | BoltSteps | BoltStep | ToolCards | ToolCard | StoryHighlight | ResourceList | ResourceListItem | StackedEntry | StackedEntryFeature | StackedEntries | TopicList | TopicListItem | Leadership | Person | PageHeader | Pillars | ImpactHero | Faq | TextMedia | HolidayCard | CaseStudyHighlight | CardGallery | Card | Tab | TabsContainer | TestimonialCard | TestimonialsCarousel | ResourceBanner | StatementBanner | InternalOrExternalLink | FiftyFifty | RichText | Hero | HeroCarousel | Letter | Slug | EmployerGuide | ProgramCaseStudy | SanityImageCrop | SanityImageHotspot | SiteSettings | Report | PopUpModal | CaseStudy | Header | PillarCard | PillarContainer | Footer | Page | Statement | SearchSettings | PdfDocument | NewsItem | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = PageBuilder | StatementCards | NewsRecord | MediaContact | ThenNow | StatBand | SectionHeading | RequirementCards | PunchLine | PullQuote | Checklist | ResourceLibrary | PartnerResources | FeaturedGuide | ZeffyForm | GivingOptions | FundCards | DonorQuote | DonateHero | CampaignBanner | ProcessLoop | PageTeaser | FunderCta | ColorBlockHero | CaseStudyCards | SubstackPostList | PointOfView | PointOfViewPost | PolicyText | PolicyTable | GetInTouch | Timeline | TimelineMilestone | VisionMission | WordReelWord | WordReel | FocusAreas | VideoFeature | TrackerFeature | FeaturedIssue | FeaturedIssueStat | BoltSteps | BoltStep | ToolCards | ToolCard | StoryHighlight | ResourceList | ResourceListItem | StackedEntry | StackedEntryFeature | StackedEntries | TopicList | TopicListItem | Leadership | Person | PageHeader | Pillars | ImpactHero | Faq | TextMedia | HolidayCard | CaseStudyHighlight | CardGallery | Card | Tab | TabsContainer | TestimonialCard | TestimonialsCarousel | ResourceBanner | StatementBanner | InternalOrExternalLink | FiftyFifty | RichText | Hero | HeroCarousel | Letter | Slug | EmployerGuide | ProgramCaseStudy | SanityImageCrop | SanityImageHotspot | SiteSettings | Report | PopUpModal | CaseStudy | Header | PillarCard | PillarContainer | Footer | Page | Statement | SearchSettings | PdfDocument | NewsItem | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;

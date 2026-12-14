@@ -186,6 +186,10 @@ export const PAGE_QUERY = defineQuery(`
       ...,
       link${INTERNAL_OR_EXTERNAL_LINK}
     },
+    _type == "videoFeature" => {
+      ...,
+      button${INTERNAL_OR_EXTERNAL_LINK}
+    },
     _type == "trackerFeature" => {
       ...,
       primaryLink${INTERNAL_OR_EXTERNAL_LINK},

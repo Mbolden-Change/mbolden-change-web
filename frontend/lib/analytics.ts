@@ -35,6 +35,11 @@ export function trackDonationComplete(fund: string) {
   track('Donation Complete', { fund });
 }
 
+/** The first press of play on a click-to-play video. `placement` is the section it sits in, such as year-in-review. */
+export function trackVideoPlay(placement: string) {
+  track('Video Play', { placement });
+}
+
 export function trackNewsletterSignup(location: AnalyticsLocation) {
   track('Newsletter Signup', { location });
 }
