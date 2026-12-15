@@ -2,6 +2,7 @@
 
 import classNames from 'classnames'
 import SkewButton from '@/components/atoms/SkewButton'
+import type {PageBuilderBlockLayoutProps} from '@/lib/pageBuilderLayout'
 import type {VideoFeature as VideoFeatureType} from '@/sanity/types'
 import {trackDonateClick, trackVideoPlay} from '@/lib/analytics'
 import {
@@ -14,7 +15,8 @@ import {getPilotImage} from '../TextMedia/pilotImage'
 import {getMuxPlaybackId} from '../TextMedia/videoSource'
 import styles from './VideoFeature.module.scss'
 
-export type VideoFeatureProps = VideoFeatureType
+export type VideoFeatureProps = VideoFeatureType &
+  Pick<PageBuilderBlockLayoutProps, 'isBeforePageHeading'>
 
 const DEFAULT_SECTION_ID = 'year-in-review'
 
@@ -29,7 +31,8 @@ function pointsToDonate(link: VideoFeatureType['button']) {
 /**
  * A color band with one click-to-play Mux video beside a short text column.
  * Renders nothing while switched off. Its Section ID is the section's id, so
- * /#year-in-review lands here from an email.
+ * /#year-in-review lands here from an email. Above the page's <h1> the headline
+ * is a <p>, so the <h1> stays the page's first heading; it still names the section.
  */
 export default function VideoFeature({
   enabled,
@@ -41,6 +44,7 @@ export default function VideoFeature({
   cover,
   button,
   background,
+  isBeforePageHeading,
 }: VideoFeatureProps) {
   const playbackId = getMuxPlaybackId(muxPlaybackId)
   if (enabled !== true || !headline || !playbackId) return null
@@ -49,6 +53,7 @@ export default function VideoFeature({
   const headingId = `${id}-heading`
   const onCream = background === 'cream'
   const hasButton = isRenderableInternalOrExternalLink(button)
+  const HeadlineTag = isBeforePageHeading ? 'p' : 'h2'
 
   return (
     <section
@@ -59,9 +64,9 @@ export default function VideoFeature({
       <div className={styles.inner}>
         <div className={styles.head}>
           {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-          <h2 id={headingId} className={styles.headline}>
+          <HeadlineTag id={headingId} className={styles.headline}>
             {headline}
-          </h2>
+          </HeadlineTag>
         </div>
         <div className={styles.video}>
           <HeroVideo

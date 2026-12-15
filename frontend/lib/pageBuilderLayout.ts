@@ -4,6 +4,23 @@ export type PageBuilderBlockLayoutProps = {
   nextBlockType?: string
   isFirstBlock?: boolean
   isLastBlock?: boolean
+  /** True when the block renders above the block that holds the page's <h1>. */
+  isBeforePageHeading?: boolean
+}
+
+/** Blocks that render the page's <h1>. */
+const PAGE_HEADING_BLOCKS = new Set([
+  'pageHeader',
+  'impactHero',
+  'hero',
+  'wordReel',
+  'donateHero',
+  'policyText',
+])
+
+/** Index of the first block that renders the page's <h1>, or -1 when none does. */
+export function findPageHeadingIndex(blocks: {_type: string}[]): number {
+  return blocks.findIndex((block) => PAGE_HEADING_BLOCKS.has(block._type))
 }
 
 const SECTION_PADDED_BLOCKS = new Set([

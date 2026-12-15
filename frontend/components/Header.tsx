@@ -143,10 +143,10 @@ export default function Header({ headerData }: HeaderProps) {
         <GridItem desktopSpan={12} mobileSpan={12}>
           <nav
             role="navigation"
-            aria-label="main-navigation"
+            aria-label="Main"
             className={styles.nav}
           >
-            <Link href="/" className={styles.logo} aria-label="Home">
+            <Link href="/" className={styles.logo} aria-label="mBOLDen Change home">
               {headerData.logo && (
                 <div className={styles.logoWrapper}>
                   <SanityNextImage
