@@ -55,9 +55,10 @@ function simulatorCsp(): string {
       'data:',
       'blob:',
       'https://cdn.sanity.io',
-      // Candid's Seal of Transparency in the footer (the first address redirects to the second).
+      // Candid's Seal of Transparency in the footer (each address redirects to the next).
       'https://widgets.guidestar.org',
       'https://widgets.candid.org',
+      'https://cdn.candid.org',
       google,
       googleAds,
       ...(preview ? ['https://vercel.live', 'https://vercel.com'] : []),
