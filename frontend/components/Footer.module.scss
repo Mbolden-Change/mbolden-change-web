@@ -98,7 +98,19 @@
   --btn-secondary-color: var(--brand-black);
   --btn-secondary-fill: var(--brand-warm-yellow);
   --btn-secondary-hover-color: var(--brand-black);
+}
 
+// Four footer columns on a small tablet (769 to 859px) are narrower than the
+// button's one line of text, which pushed it past the page edge. There the
+// label wraps inside its column. (Doubled class to outrank the base button's
+// nowrap.)
+@media (min-width: 769px) and (max-width: 859px) {
+  .newsletterButton.newsletterButton {
+    max-width: 100%;
+    padding-inline: 0.75rem;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 
 /* Solid yellow: the fill layer always shows (doubled class to outrank the
@@ -133,6 +145,13 @@
   grid-template-columns: repeat(3, 70px);
   gap: 8px;
   place-items: center;
+
+  // Three across is wider than a footer column on a small tablet and ran past
+  // the page edge: two across there, in cells that fit the column.
+  @media (min-width: 769px) and (max-width: 859px) {
+    grid-template-columns: repeat(2, minmax(0, 70px));
+    max-width: 100%;
+  }
 }
 
 .footer-newsletter-container {

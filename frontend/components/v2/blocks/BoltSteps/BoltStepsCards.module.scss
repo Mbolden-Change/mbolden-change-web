@@ -61,6 +61,12 @@
   padding: 1.75rem 1.75rem 1.875rem;
   background: var(--brand-white);
   border: 1px solid #d4cabb;
+  // The megaphone image has empty space to the right of the sound waves.
+  // With three cards side by side (901 to 967px) that empty space reached
+  // past the page edge and made the page scroll sideways. The drawing itself
+  // always sits inside the card, so the card trims the empty part. Only
+  // sideways: the tree still rises above the top padding.
+  overflow-x: clip;
 }
 
 .bar {
