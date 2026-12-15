@@ -115,7 +115,7 @@ async function main() {
 
       // 4. Leaving loads the next page as a document without the policy.
       const before = log.documents.length;
-      await page.locator('header a[aria-label="Home"]').first().click();
+      await page.locator('header a[aria-label="mBOLDen Change home"]').first().click();
       await atPath(page, '/');
       await page.waitForLoadState('load');
       const left = log.documents.slice(before);

@@ -59,6 +59,30 @@ describe('VideoFeature', () => {
     expect(render(<VideoFeature {...block} enabled={undefined} />).container).toBeEmptyDOMElement()
   })
 
+  it('makes the headline a paragraph above the page heading, and still names the section', async () => {
+    const hero = {_type: 'pageHeader', _key: 'b', heading: 'Meeting Urgent Needs. Driving Systemic Change.'}
+    const {container} = render(<PageBuilder content={[{...block, _key: 'a'}, hero] as never} />)
+    const headline = await screen.findByText(block.headline, {selector: '#year-in-review-heading'})
+    expect(headline.tagName).toBe('P')
+    expect(await screen.findByRole('heading', {level: 1})).toBeInTheDocument()
+    expect(headline).toHaveClass('headline')
+    expect(screen.queryByRole('heading', {name: block.headline})).not.toBeInTheDocument()
+    const section = container.querySelector('section#year-in-review')
+    expect(section).toHaveAttribute('aria-labelledby', headline.id)
+    expect(screen.getByRole('region', {name: block.headline})).toBe(section)
+  })
+
+  it('keeps the headline an h2 below the page heading and on a page without one', async () => {
+    const hero = {_type: 'pageHeader', _key: 'b', heading: 'Meeting Urgent Needs. Driving Systemic Change.'}
+    const below = render(<PageBuilder content={[hero, {...block, _key: 'a'}] as never} />)
+    const h2 = await screen.findByRole('heading', {level: 2, name: block.headline})
+    expect(h2).toHaveClass('headline')
+    expect(below.container.querySelector('section#year-in-review')).toHaveAttribute('aria-labelledby', h2.id)
+    below.unmount()
+    render(<PageBuilder content={[{...block, _key: 'a'}] as never} />)
+    expect(await screen.findByRole('heading', {level: 2, name: block.headline})).toBeInTheDocument()
+  })
+
   it('leaves nothing on the page when switched off', () => {
     const {container} = render(<PageBuilder content={[{...block, _key: 'a', enabled: false}] as never} />)
     expect(container.querySelector('main')).toBeEmptyDOMElement()

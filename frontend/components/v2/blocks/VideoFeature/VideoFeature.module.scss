@@ -93,6 +93,8 @@ $breakpoint: 900px;
   font-size: clamp(2.25rem, 4.2vw, 3.25rem);
   font-weight: 700;
   line-height: 1.02;
+  // Set here, not left to the global h2 rule: above the page's <h1> this is a <p>.
+  letter-spacing: -0.4px;
   color: inherit;
   text-wrap: balance;
 }

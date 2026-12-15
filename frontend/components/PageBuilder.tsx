@@ -1,6 +1,6 @@
 import { PageBuilder as PageBuilderType } from '@/sanity/types';
 import componentMap from '@/components/componentMap';
-import type { PageBuilderBlockLayoutProps } from '@/lib/pageBuilderLayout';
+import { findPageHeadingIndex, type PageBuilderBlockLayoutProps } from '@/lib/pageBuilderLayout';
 
 type PageBuilderProps = {
   content: PageBuilderType;
@@ -20,6 +20,7 @@ export function PageBuilder({ content }: PageBuilderProps) {
   ) as PageBuilderType;
 
   const lastIndex = content.length - 1;
+  const pageHeadingIndex = findPageHeadingIndex(content);
 
   return (
     <main id="as-main">
@@ -32,6 +33,7 @@ export function PageBuilder({ content }: PageBuilderProps) {
           nextBlockType: content[index + 1]?._type,
           isFirstBlock: index === 0,
           isLastBlock: index === lastIndex,
+          isBeforePageHeading: index < pageHeadingIndex,
         };
 
         return (
