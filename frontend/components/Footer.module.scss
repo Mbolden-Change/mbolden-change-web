@@ -256,6 +256,23 @@
   font-size: 14px;
 }
 
+// The email address is wider than a footer column on a small tablet (769 to
+// 859px) and ran into the next column. There a copy that may break after the
+// @ is shown instead.
+.emailSplit {
+  display: none;
+}
+
+@media (min-width: 769px) and (max-width: 859px) {
+  .emailWhole {
+    display: none;
+  }
+
+  .emailSplit {
+    display: inline;
+  }
+}
+
 .trust {
   display: flex;
   align-items: center;

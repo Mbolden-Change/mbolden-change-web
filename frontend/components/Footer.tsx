@@ -63,8 +63,16 @@ const Footer = ({ footerData }: FooterProps) => {
                         .map((line, idx) => {
                           if (line.includes('@')) {
                             return (
+                              // Small tablets show the second copy, which
+                              // may break after the @ to stay in its column.
+                              // Every other width shows the first, unchanged.
                               <a key={`email-${idx}`} href={`mailto:${line}`}>
-                                {line}
+                                <span className={styles.emailWhole}>{line}</span>
+                                <span className={styles.emailSplit}>
+                                  {line.slice(0, line.indexOf('@') + 1)}
+                                  <wbr />
+                                  {line.slice(line.indexOf('@') + 1)}
+                                </span>
                               </a>
                             );
                           } else {
