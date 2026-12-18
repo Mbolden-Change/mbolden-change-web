@@ -116,7 +116,7 @@ export default function VisionMission({
           </LinkAtom>
           </div>
         )}
-        {opensJourney && <JourneyOverlay open={journey.open} onClose={journey.closeJourney} restoreY={journey.restoreY} />}
+        {opensJourney && <JourneyOverlay open={journey.open} onClose={journey.closeJourney} restoreY={journey.restoreY} entry={journey.entry} />}
         {mission && (
           <div className={classNames(styles.mission, styles.rv, styles.d3)}>
             {missionEyebrow && (

@@ -6,10 +6,13 @@ import SanityNextImage from '@/components/SanityNextImage'
 import PortableTextComponent from '@/components/PortableTextComponent'
 import {deriveTextMedia, pilotCtas, type PilotDocumentFile} from './deriveTextMedia'
 import TextMediaCtas from './TextMediaCtas'
+import EmbeddedVideo from '../../video/EmbeddedVideo'
+import {videoLabel} from '@/lib/videoTracking'
 import styles from './FeaturedPilot.module.scss'
 
 type FeaturedPilotProps = TextMediaType & {
   headingTag?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+  _key?: string
 }
 
 /**
@@ -27,6 +30,7 @@ export default function FeaturedPilot({
   ctas,
   accent = 'teal',
   headingTag = 'h2',
+  _key: blockKey,
   ...rest
 }: FeaturedPilotProps) {
   const derived = deriveTextMedia({headline, textBody, ctas, ...rest})
@@ -58,9 +62,13 @@ export default function FeaturedPilot({
                     derived.videoEmbed.isShort && styles.videoFrameShort,
                   )}
                 >
-                  <iframe
-                    src={derived.videoEmbed.embedUrl}
+                  <EmbeddedVideo
+                    embed={derived.videoEmbed}
                     title={derived.iframeTitle}
+                    tracking={{
+                      placement: `textMedia:${sectionId || blockKey || 'block'}`,
+                      label: videoLabel(headline),
+                    }}
                     loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

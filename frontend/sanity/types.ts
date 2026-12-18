@@ -381,6 +381,7 @@ export type DonateHero = {
   otherWaysLinkText?: string;
   showHolidayVideo?: boolean;
   holidayVideoPlaybackId?: string;
+  analyticsLabel?: string;
 };
 
 export type CampaignBanner = {
@@ -650,6 +651,7 @@ export type VideoFeature = {
     alt?: string;
     _type: "image";
   };
+  analyticsLabel?: string;
   button?: InternalOrExternalLink;
   background?: "teal" | "cream";
 };
@@ -1084,6 +1086,7 @@ export type ImpactHero = {
       _type: "image";
     };
     videoTitle?: string;
+    analyticsLabel?: string;
   };
   supportedBy?: string;
   supportedByLogo?: {
@@ -1197,6 +1200,7 @@ export type TextMedia = {
       alt?: string;
       _type: "image";
     };
+    analyticsLabel?: string;
   };
   documentButton?: {
     label?: string;

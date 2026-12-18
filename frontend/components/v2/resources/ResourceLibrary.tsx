@@ -7,6 +7,8 @@ import {urlFor} from '@/sanity/lib/image'
 import type {ResourceLibrary as ResourceLibraryType} from '@/sanity/types'
 import {youTubeEmbedUrl} from '../blocks/TextMedia/pilotImage'
 import {useScrollReveal} from '../motion/useScrollReveal'
+import YouTubeVideo from '../video/YouTubeVideo'
+import {videoLabel} from '@/lib/videoTracking'
 import {FILTERS, KIND_LABEL, KIND_LANE, linkArrow, youTubeIdFrom} from './lanes'
 import styles from './resources.module.scss'
 import {sectionAnchorProps} from '@/lib/search/anchor'
@@ -177,9 +179,11 @@ export default function ResourceLibrary({eyebrow, heading, items}: ResourceLibra
               <span aria-hidden="true">×</span>
             </button>
             <div className={styles.player}>
-              <iframe
+              <YouTubeVideo
                 src={youTubeEmbedUrl(video.id)}
+                videoId={video.id}
                 title={video.title}
+                tracking={{placement: `resourceLibrary:${video.id}`, label: videoLabel(video.title)}}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
               />

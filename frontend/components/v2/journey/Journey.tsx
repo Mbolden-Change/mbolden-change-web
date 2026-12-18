@@ -158,13 +158,19 @@ type JourneyProps = {
   scrollerRef: RefObject<HTMLElement | null>
   /** Called once the reader scrolls past the end. */
   onFinish?: () => void
+  /** Called once, when the reader reaches the last stop. */
+  onComplete?: () => void
 }
 
 /** Building the Road to Systemic Equity: a sticky stage the reader walks through by scrolling. */
-export default function Journey({scrollerRef, onFinish}: JourneyProps) {
+export default function Journey({scrollerRef, onFinish, onComplete}: JourneyProps) {
   const [reduce, setReduce] = useState(false)
   const onFinishRef = useRef(onFinish)
   onFinishRef.current = onFinish
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
+  // True once the last stop has been reached in this open of the journey.
+  const completedRef = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLElement>(null)
   const endRef = useRef<HTMLElement>(null)
@@ -250,6 +256,7 @@ export default function Journey({scrollerRef, onFinish}: JourneyProps) {
     let cur = target
     let lastDrawn = -1
     let lastCurrent = -1
+    let lastNamed = -1
     let frame = 0
 
     const draw = () => {
@@ -386,6 +393,14 @@ export default function Journey({scrollerRef, onFinish}: JourneyProps) {
         if (i === named) dot.setAttribute('aria-current', 'step')
         else dot.removeAttribute('aria-current')
       })
+      // The rail moved to another stop. On the last one, the journey is complete (reported once).
+      if (named !== lastNamed) {
+        lastNamed = named
+        if (named === N - 1 && !completedRef.current) {
+          completedRef.current = true
+          onCompleteRef.current?.()
+        }
+      }
       // Whenever the reader reaches a stop, it and the next two load right away.
       if (current !== lastCurrent) {
         lastCurrent = current
@@ -422,6 +437,11 @@ export default function Journey({scrollerRef, onFinish}: JourneyProps) {
       target = scroller.scrollTop / vh()
       if (!finished && target >= TOTAL + CLOSE_PAST) {
         finished = true
+        // A fast scroll can pass the end before the drawn position reaches the last stop.
+        if (!completedRef.current) {
+          completedRef.current = true
+          onCompleteRef.current?.()
+        }
         onFinishRef.current?.()
       }
     }

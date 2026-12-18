@@ -2,11 +2,15 @@
 
 import MuxPlayer, {type MuxPlayerProps} from '@mux/mux-player-react'
 import {useEffect, useRef, type ElementRef} from 'react'
+import type {VideoTracking} from '@/lib/videoTracking'
+import {useVideoTracking} from '../../video/useVideoTracking'
 
 type HolidayPlayerProps = {
   playbackId: string
   poster: string
   muted: boolean
+  /** Where this video sits and its name, for Google Analytics. */
+  tracking: VideoTracking
   onPlaying: () => void
   onWaiting: () => void
   onEnded: () => void
@@ -33,12 +37,14 @@ export default function HolidayPlayer({
   playbackId,
   poster,
   muted,
+  tracking,
   onPlaying,
   onWaiting,
   onEnded,
   onError,
 }: HolidayPlayerProps) {
   const ref = useRef<ElementRef<typeof MuxPlayer>>(null)
+  const tracked = useVideoTracking(playbackId, tracking)
 
   useEffect(() => {
     if (ref.current) ref.current.muted = muted
@@ -59,9 +65,13 @@ export default function HolidayPlayer({
       // Same privacy stance as the site's other Mux videos: no Mux Data viewer cookie.
       disableCookies
       accentColor="var(--brand-warm-yellow)"
+      {...tracked}
       onPlaying={onPlaying}
       onWaiting={onWaiting}
-      onEnded={onEnded}
+      onEnded={(event) => {
+        tracked.onEnded(event)
+        onEnded()
+      }}
       onError={onError}
       style={PLAYER_STYLE}
     />

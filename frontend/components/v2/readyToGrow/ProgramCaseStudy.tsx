@@ -5,9 +5,11 @@ import Link from 'next/link'
 import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react'
 import SkewButton from '@/components/atoms/SkewButton'
 import type {ProgramCaseStudyData} from '@/lib/getProgramCaseStudy'
+import {videoLabel, type VideoTracking} from '@/lib/videoTracking'
 import {isSitePath} from '@/utils/internalOrExternalLink'
 import {getPilotImage, getYouTubeId, youTubeEmbedUrl} from '../blocks/TextMedia/pilotImage'
 import {useScrollReveal} from '../motion/useScrollReveal'
+import YouTubeVideo from '../video/YouTubeVideo'
 import {MoneyWent, Voices} from './CaseStudyExtras'
 import ContactLine from './ContactLine'
 import CountUp from './CountUp'
@@ -53,7 +55,17 @@ const DELAY = [styles.d1, styles.d2, styles.d3, styles.d4, styles.d5]
 const delay = (index: number) => DELAY[Math.min(index, DELAY.length - 1)]
 
 /** Click-to-load video: only our cover shows until someone presses play. */
-function CaseVideo({videoId, title, cover}: {videoId: string; title: string; cover: ReturnType<typeof getPilotImage>}) {
+function CaseVideo({
+  videoId,
+  title,
+  cover,
+  tracking,
+}: {
+  videoId: string
+  title: string
+  cover: ReturnType<typeof getPilotImage>
+  tracking: VideoTracking
+}) {
   const [playing, setPlaying] = useState(false)
   const frameRef = useRef<HTMLDivElement>(null)
 
@@ -64,9 +76,11 @@ function CaseVideo({videoId, title, cover}: {videoId: string; title: string; cov
   if (playing) {
     return (
       <div ref={frameRef} className={styles.player} role="group" aria-label={title} tabIndex={-1}>
-        <iframe
+        <YouTubeVideo
           src={youTubeEmbedUrl(videoId)}
+          videoId={videoId}
           title={title}
+          tracking={tracking}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
         />
@@ -244,6 +258,10 @@ export default function ProgramCaseStudy(data: ProgramCaseStudyData) {
                   videoId={videoId}
                   title={video?.heading || name || 'Video'}
                   cover={getPilotImage(video?.cover)}
+                  tracking={{
+                    placement: `programCaseStudy:${videoId}`,
+                    label: videoLabel(video?.heading, name, video?.cover?.alt),
+                  }}
                 />
               </div>
               <div className={styles.videoCopy}>

@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentType,
@@ -15,6 +16,7 @@ import type {DonateHero as DonateHeroType} from '@/sanity/types'
 import CharityBadge, {type CharityBadgeData} from '@/components/CharityBadge/CharityBadge'
 import CandidSeal, {type CandidSealData} from '@/components/CandidSeal/CandidSeal'
 import {gaEvent} from '@/lib/ga'
+import {videoLabel, type VideoTracking} from '@/lib/videoTracking'
 import {MAIN_FORM_FUND, ZEFFY_FUND_ATTR, listenForZeffy} from '@/lib/zeffyEvents'
 import {useScrollReveal} from '../../motion/useScrollReveal'
 import {getMuxPlaybackId} from '../TextMedia/videoSource'
@@ -25,6 +27,7 @@ import styles from './Donate.module.scss'
 
 /** The page query adds `charityBadge` and `candidSeal` from Site Settings. */
 export type DonateHeroProps = DonateHeroType & {
+  _key?: string
   charityBadge?: CharityBadgeData | null
   candidSeal?: CandidSealData | null
 }
@@ -88,6 +91,7 @@ type HolidayPlayerType = ComponentType<{
   playbackId: string
   poster: string
   muted: boolean
+  tracking: VideoTracking
   onPlaying: () => void
   onWaiting: () => void
   onEnded: () => void
@@ -104,6 +108,7 @@ type HolidayAction = 'complete' | 'skip' | 'sound_on' | 'failed'
 
 /** Heading and intro on cream, beside the main Zeffy form. */
 export default function DonateHero({
+  _key,
   eyebrow,
   heading,
   intro,
@@ -114,6 +119,7 @@ export default function DonateHero({
   otherWaysLinkText,
   showHolidayVideo,
   holidayVideoPlaybackId,
+  analyticsLabel,
   charityBadge,
   candidSeal,
 }: DonateHeroProps) {
@@ -137,6 +143,12 @@ export default function DonateHero({
   const holidayTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const holidayOver = useRef(false)
   const holidaySent = useRef(new Set<HolidayAction>())
+  // Google Analytics: where the video sits and its name in reports.
+  const holidayLabel = videoLabel(analyticsLabel, heading)
+  const holidayTracking = useMemo(
+    () => ({placement: `donateHero:${_key ?? 'hero'}`, label: holidayLabel}),
+    [_key, holidayLabel],
+  )
 
   /** Google Analytics: each action once per page view. */
   const sendHoliday = useCallback((action: HolidayAction) => {
@@ -326,6 +338,7 @@ export default function DonateHero({
                         playbackId={holidayId}
                         poster={holidayPoster(holidayId)}
                         muted={holidayMuted || holiday === 'leaving'}
+                        tracking={holidayTracking}
                         onPlaying={onHolidayPlaying}
                         onWaiting={onHolidayWaiting}
                         onEnded={onHolidayEnded}

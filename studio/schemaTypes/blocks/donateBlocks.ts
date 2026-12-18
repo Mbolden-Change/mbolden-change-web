@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {fundsErrors, isShown} from './fundRules'
+import {analyticsLabelField} from '../fields/analyticsLabel'
 
 /** A Zeffy donation form, by the last part of its Zeffy address. */
 export const zeffyFormType = defineType({
@@ -171,6 +172,7 @@ export const donateHeroType = defineType({
             : 'Use the playback ID only: letters and numbers, no spaces or links.'
         }),
     }),
+    analyticsLabelField({hidden: ({parent}) => parent?.showHolidayVideo !== true}),
   ],
   preview: {
     select: {title: 'heading', form: 'form.id'},

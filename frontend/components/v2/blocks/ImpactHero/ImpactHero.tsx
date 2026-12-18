@@ -13,6 +13,8 @@ import { getPilotImage, getYouTubeId } from '../TextMedia/pilotImage';
 import type { VideoSource } from '../TextMedia/videoSource';
 import FunderLogo, { getFunder } from '../TextMedia/FunderLogo';
 import HeroVideo from './HeroVideo';
+import EmbeddedVideo from '../../video/EmbeddedVideo';
+import { videoLabel } from '@/lib/videoTracking';
 
 type HeroCopyProps = Pick<
   ImpactHeroType,
@@ -70,7 +72,7 @@ function HeroCopy({
   );
 }
 
-const ImpactHero = (props: ImpactHeroType) => {
+const ImpactHero = (props: ImpactHeroType & { _key?: string }) => {
   const derived = deriveImpactHero(props);
   const youTubeId = derived.videoEmbed?.isShort ? null : getYouTubeId(props.media.videoUrl);
   const clickToPlay: VideoSource | null = derived.muxPlaybackId
@@ -79,6 +81,16 @@ const ImpactHero = (props: ImpactHeroType) => {
       ? { kind: 'youtube', videoId: youTubeId }
       : null;
   const videoTitle = props.media.videoTitle?.trim() || props.heading || 'Video';
+  // Google Analytics: where the video sits and its name in reports.
+  const tracking = {
+    placement: `impactHero:${props._key ?? 'hero'}`,
+    label: videoLabel(
+      props.media.analyticsLabel,
+      props.media.videoTitle,
+      props.heading,
+      props.media.videoCover?.alt,
+    ),
+  };
   const supportedBy = props.supportedBy?.trim();
   const funder = getFunder(props.supportedByLogo, props.supportedByLink);
 
@@ -108,6 +120,7 @@ const ImpactHero = (props: ImpactHeroType) => {
                 source={clickToPlay}
                 title={videoTitle}
                 cover={getPilotImage(props.media.videoCover)}
+                tracking={tracking}
               />
             ) : derived.videoEmbed ? (
               <div
@@ -116,9 +129,10 @@ const ImpactHero = (props: ImpactHeroType) => {
                   derived.videoEmbed.isShort && styles.embedShort,
                 )}
               >
-                <iframe
-                  src={derived.videoEmbed.embedUrl}
+                <EmbeddedVideo
+                  embed={derived.videoEmbed}
                   title={derived.iframeTitle}
+                  tracking={tracking}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
