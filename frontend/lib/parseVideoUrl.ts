@@ -1,5 +1,7 @@
 export type VideoEmbed = {
   embedUrl: string
+  /** The video's ID on YouTube or Vimeo. */
+  videoId: string
   platform: 'youtube' | 'vimeo'
   isShort: boolean
 }
@@ -32,6 +34,7 @@ export function parseVideoUrl(input?: string): VideoEmbed | null {
       const cleanId = videoId.split(/[?&]/)[0]
       return {
         embedUrl: `https://www.youtube.com/embed/${cleanId}`,
+        videoId: cleanId,
         platform: 'youtube',
         isShort,
       }
@@ -42,6 +45,7 @@ export function parseVideoUrl(input?: string): VideoEmbed | null {
       if (!id) return null
       return {
         embedUrl: `https://player.vimeo.com/video/${id}`,
+        videoId: id,
         platform: 'vimeo',
         isShort: false,
       }

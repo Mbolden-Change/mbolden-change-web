@@ -5,6 +5,7 @@ import SkewButton from '@/components/atoms/SkewButton'
 import type {PageBuilderBlockLayoutProps} from '@/lib/pageBuilderLayout'
 import type {VideoFeature as VideoFeatureType} from '@/sanity/types'
 import {trackDonateClick, trackVideoPlay} from '@/lib/analytics'
+import {videoLabel} from '@/lib/videoTracking'
 import {
   getReferenceWithSlug,
   isDonatePath,
@@ -41,6 +42,7 @@ export default function VideoFeature({
   headline,
   body,
   muxPlaybackId,
+  analyticsLabel,
   cover,
   button,
   background,
@@ -74,6 +76,10 @@ export default function VideoFeature({
             title={headline}
             cover={getPilotImage(cover)}
             sizes="(min-width: 900px) 700px, 100vw"
+            tracking={{
+              placement: `videoFeature:${id}`,
+              label: videoLabel(analyticsLabel, headline, cover?.alt),
+            }}
             onPlay={() => trackVideoPlay(id)}
           />
         </div>

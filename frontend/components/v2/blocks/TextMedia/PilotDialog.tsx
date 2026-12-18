@@ -6,6 +6,7 @@ import {PortableTextBlock} from 'next-sanity'
 import type {TextMedia as TextMediaType} from '@/sanity/types'
 import PortableTextComponent from '@/components/PortableTextComponent'
 import {gaEvent} from '@/lib/ga'
+import {videoLabel} from '@/lib/videoTracking'
 import {deriveTextMedia, pilotCtas, type PilotDocumentFile} from './deriveTextMedia'
 import TextMediaCtas from './TextMediaCtas'
 import {getLogoImage, getPilotImage} from './pilotImage'
@@ -176,6 +177,15 @@ export default function PilotDialog({
               title={videoTitle}
               cover={getPilotImage(rest.video?.cover)}
               playing={playing}
+              tracking={{
+                placement: `textMediaPopup:${sectionId}`,
+                label: videoLabel(
+                  rest.video?.analyticsLabel,
+                  rest.video?.title,
+                  headline,
+                  rest.video?.cover?.alt,
+                ),
+              }}
               onPlay={() => setPlaying(true)}
             />
           </div>

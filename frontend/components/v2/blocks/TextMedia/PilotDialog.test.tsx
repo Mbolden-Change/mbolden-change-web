@@ -133,6 +133,6 @@ test('a pop-up without a Mux playback ID plays the YouTube video as before', () 
   expect(screen.queryByTestId('mux-player')).toBeNull()
   expect(container.querySelector('iframe')).toHaveAttribute(
     'src',
-    'https://www.youtube-nocookie.com/embed/abc123?autoplay=1&rel=0&playsinline=1',
+    'https://www.youtube-nocookie.com/embed/abc123?autoplay=1&rel=0&playsinline=1&enablejsapi=1',
   )
 })

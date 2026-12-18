@@ -442,6 +442,57 @@ describe('the holiday video in the Donate hero', () => {
     expect(window.sessionStorage.getItem(HOLIDAY_SEEN_KEY)).toBeNull()
   })
 
+  test('Google Analytics: nothing for the video playing by itself; video_start and video_watched once the sound is on', async () => {
+    const videoEvents = () => gaEvent.mock.calls.filter(([name]) => String(name).startsWith('video_'))
+    const set = (player: HTMLElement, values: Record<string, unknown>) =>
+      Object.entries(values).forEach(([key, value]) => Object.defineProperty(player, key, {value, configurable: true}))
+    const playTo = (player: HTMLElement, from: number, to: number) => {
+      for (let t = from; t <= to; t += 0.25) {
+        set(player, {currentTime: t})
+        fireEvent.timeUpdate(player)
+      }
+    }
+    jest.requireActual('@/lib/videoTracking').resetVideoTrackingForTests()
+    gaEvent.mockClear()
+
+    // Left alone, it plays to the end and sends neither event.
+    const first = render(<DonateHero {...hero} _key="donate02" showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    let player = await screen.findByTestId('mux-player')
+    set(player, {duration: 18, muted: true, volume: 1})
+    fireEvent.play(player)
+    playTo(player, 0, 18)
+    fireEvent.pause(player)
+    fireEvent.ended(player)
+    expect(videoEvents()).toEqual([])
+    first.unmount()
+
+    // With the sound turned on early, play counts from there.
+    window.sessionStorage.clear()
+    jest.requireActual('@/lib/videoTracking').resetVideoTrackingForTests()
+    render(<DonateHero {...hero} _key="donate02" showHolidayVideo holidayVideoPlaybackId={playbackId} />)
+    player = await screen.findByTestId('mux-player')
+    set(player, {duration: 18, muted: true, volume: 1})
+    fireEvent.play(player)
+    playTo(player, 0, 2)
+    set(player, {muted: false})
+    fireEvent.volumeChange(player)
+    const params = {
+      video_id: playbackId,
+      video_label: 'Give Boldly',
+      placement: 'donateHero:donate02',
+      video_duration: 18,
+      autoplay: true,
+    }
+    expect(videoEvents()).toEqual([['video_start', params]])
+    playTo(player, 2.25, 13.25)
+    expect(videoEvents()).toHaveLength(1)
+    playTo(player, 13.5, 14)
+    expect(videoEvents()).toEqual([
+      ['video_start', params],
+      ['video_watched', params],
+    ])
+  })
+
   test('switched on with an ID: the video plays muted over the copy, which stays in the page', async () => {
     const {container} = render(<DonateHero {...hero} showHolidayVideo holidayVideoPlaybackId={playbackId} />)
     const poster = container.querySelector('img[src^="https://image.mux.com/"]')

@@ -6,6 +6,10 @@ type Props = {
   playbackId?: string
   poster?: string
   muted?: boolean
+  onPlay?: ReactEventHandler<HTMLVideoElement>
+  onTimeUpdate?: ReactEventHandler<HTMLVideoElement>
+  onPause?: ReactEventHandler<HTMLVideoElement>
+  onVolumeChange?: ReactEventHandler<HTMLVideoElement>
   onPlaying?: ReactEventHandler<HTMLVideoElement>
   onWaiting?: ReactEventHandler<HTMLVideoElement>
   onEnded?: ReactEventHandler<HTMLVideoElement>
@@ -13,7 +17,7 @@ type Props = {
 }
 
 const MuxPlayer = forwardRef<HTMLVideoElement, Props>(function MuxPlayer(
-  {playbackId, poster, muted, onPlaying, onWaiting, onEnded, onError},
+  {playbackId, poster, muted, onPlay, onTimeUpdate, onPause, onVolumeChange, onPlaying, onWaiting, onEnded, onError},
   ref,
 ) {
   return (
@@ -23,6 +27,10 @@ const MuxPlayer = forwardRef<HTMLVideoElement, Props>(function MuxPlayer(
       data-playback-id={playbackId}
       data-poster={poster}
       data-muted={String(muted)}
+      onPlay={onPlay}
+      onTimeUpdate={onTimeUpdate}
+      onPause={onPause}
+      onVolumeChange={onVolumeChange}
       onPlaying={onPlaying}
       onWaiting={onWaiting}
       onEnded={onEnded}

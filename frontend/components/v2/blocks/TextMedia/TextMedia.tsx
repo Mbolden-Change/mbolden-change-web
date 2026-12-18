@@ -13,6 +13,8 @@ import {deriveTextMedia} from './deriveTextMedia'
 import TextMediaCtas from './TextMediaCtas'
 import FeaturedPilot from './FeaturedPilot'
 import PilotDialog from './PilotDialog'
+import EmbeddedVideo from '../../video/EmbeddedVideo'
+import {videoLabel} from '@/lib/videoTracking'
 import styles from './TextMedia.module.scss'
 
 type TextMediaProps = TextMediaType &
@@ -21,6 +23,7 @@ type TextMediaProps = TextMediaType &
     nested?: boolean
     /** Heading level, so nested usage keeps a valid document outline. */
     headingTag?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+    _key?: string
   }
 
 const TextMedia = ({
@@ -36,6 +39,7 @@ const TextMedia = ({
   headingTag = 'h2',
   // For search engines only (JSON-LD). Never rendered or passed on.
   searchSummary: _searchSummary,
+  _key: blockKey,
   ...rest
 }: TextMediaProps) => {
   void _searchSummary
@@ -63,6 +67,7 @@ const TextMedia = ({
         textBody={textBody}
         ctas={ctas}
         headingTag={headingTag}
+        _key={blockKey}
         {...rest}
       />
     )
@@ -105,9 +110,13 @@ const TextMedia = ({
                   derived.videoEmbed.isShort && styles.mediaFrameShort,
                 )}
               >
-                <iframe
-                  src={derived.videoEmbed.embedUrl}
+                <EmbeddedVideo
+                  embed={derived.videoEmbed}
                   title={derived.iframeTitle}
+                  tracking={{
+                    placement: `textMedia:${sectionId || blockKey || 'block'}`,
+                    label: videoLabel(headline),
+                  }}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />

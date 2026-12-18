@@ -2,6 +2,7 @@
 
 import {createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject} from 'react'
 import {createPortal} from 'react-dom'
+import {gaEvent} from '@/lib/ga'
 import Journey from './Journey'
 import {JOURNEY} from './journeyData'
 import {JOURNEY_HOME, JOURNEY_PATH} from './journeyPaths'
@@ -13,6 +14,10 @@ export const JourneyRouteContext = createContext(false)
 
 const COVER_ID = 'journey-cover'
 type JourneyHistoryState = {journeyOverlay?: boolean} | null
+/** How the journey was opened: from the card on About, or by its own address. */
+export type JourneyEntry = 'about_card' | 'direct'
+/** Google Analytics: the journey's name in reports. */
+const JOURNEY_ID = JOURNEY_PATH.slice(1)
 
 /**
  * Opens and closes the journey, keeping the address in step: opening adds
@@ -24,13 +29,18 @@ export function useJourney(returnFocusRef: RefObject<HTMLElement | null>) {
   const [open, setOpen] = useState(openedFromRoute)
   // Where About was scrolled to when the journey opened, put back when it closes.
   const restoreY = useRef(0)
+  // Google Analytics: which way this open came.
+  const entry = useRef<JourneyEntry>(openedFromRoute ? 'direct' : 'about_card')
 
   // Arriving at /building-the-road: put About underneath in the history, so Back closes the journey.
   useEffect(() => {
     if (!openedFromRoute || window.location.pathname !== JOURNEY_PATH) return
     if ((window.history.state as JourneyHistoryState)?.journeyOverlay) return
-    window.history.replaceState(window.history.state, '', JOURNEY_HOME)
-    window.history.pushState({...window.history.state, journeyOverlay: true}, '', JOURNEY_PATH)
+    // The query string stays on both addresses: Google Analytics reads utm_*, gclid and
+    // ga_debug from it after this runs.
+    const query = window.location.search
+    window.history.replaceState(window.history.state, '', JOURNEY_HOME + query)
+    window.history.pushState({...window.history.state, journeyOverlay: true}, '', JOURNEY_PATH + query)
   }, [openedFromRoute])
 
   useEffect(() => {
@@ -48,6 +58,7 @@ export function useJourney(returnFocusRef: RefObject<HTMLElement | null>) {
 
   const openJourney = useCallback(() => {
     restoreY.current = window.scrollY
+    entry.current = 'about_card'
     setOpen(true)
     window.history.pushState({...window.history.state, journeyOverlay: true}, '', JOURNEY_PATH)
   }, [])
@@ -64,7 +75,7 @@ export function useJourney(returnFocusRef: RefObject<HTMLElement | null>) {
     returnFocusRef.current?.focus({preventScroll: true})
   }, [returnFocusRef])
 
-  return {open, openJourney, closeJourney, restoreY}
+  return {open, openJourney, closeJourney, restoreY, entry}
 }
 
 /** The dark cover /building-the-road shows until the overlay is up; hidden for good once it closes. */
@@ -85,22 +96,37 @@ export function JourneyOverlay({
   open,
   onClose,
   restoreY,
+  entry,
 }: {
   open: boolean
   onClose: () => void
   restoreY: RefObject<number>
+  entry: RefObject<JourneyEntry>
 }) {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   if (!mounted || !open) return null
-  return createPortal(<OverlayBody onClose={onClose} restoreY={restoreY} />, document.body)
+  return createPortal(<OverlayBody onClose={onClose} restoreY={restoreY} entry={entry} />, document.body)
 }
 
-function OverlayBody({onClose, restoreY}: {onClose: () => void; restoreY: RefObject<number>}) {
+function OverlayBody({
+  onClose,
+  restoreY,
+  entry,
+}: {
+  onClose: () => void
+  restoreY: RefObject<number>
+  entry: RefObject<JourneyEntry>
+}) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+
+  // Google Analytics: once each time the journey opens.
+  useEffect(() => {
+    gaEvent('journey_open', {entry: entry.current ?? 'about_card'})
+  }, [entry])
 
   useEffect(() => {
     const root = rootRef.current
@@ -147,7 +173,12 @@ function OverlayBody({onClose, restoreY}: {onClose: () => void; restoreY: RefObj
   return (
     <div ref={rootRef} className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="journey-title">
       <div ref={scrollerRef} className={styles.scroller} tabIndex={-1}>
-        <Journey scrollerRef={scrollerRef} onFinish={() => onCloseRef.current()} />
+        <Journey
+          scrollerRef={scrollerRef}
+          onFinish={() => onCloseRef.current()}
+          // Google Analytics: the reader reached the last stop.
+          onComplete={() => gaEvent('journey_complete', {journey_id: JOURNEY_ID})}
+        />
       </div>
       <button type="button" className={styles.close} aria-label="Close the journey" onClick={() => onCloseRef.current()}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">

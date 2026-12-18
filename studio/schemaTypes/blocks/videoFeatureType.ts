@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {muxPlaybackIdField} from '../fields/muxPlaybackId'
+import {analyticsLabelField} from '../fields/analyticsLabel'
 
 /**
  * A full-width band with one Mux video beside a short text column, such as
@@ -75,6 +76,7 @@ export const videoFeatureType = defineType({
         }),
       ],
     }),
+    analyticsLabelField(),
     defineField({
       name: 'button',
       title: 'Button',

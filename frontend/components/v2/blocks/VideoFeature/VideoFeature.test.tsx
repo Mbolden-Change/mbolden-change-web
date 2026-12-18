@@ -1,9 +1,12 @@
 import {fireEvent, render, screen} from '@testing-library/react'
 import {track} from '@vercel/analytics'
 import VideoFeature from './VideoFeature'
+import {gaEvent} from '@/lib/ga'
+import {resetVideoTrackingForTests} from '@/lib/videoTracking'
 import {PageBuilder} from '@/components/PageBuilder'
 
 jest.mock('@vercel/analytics', () => ({track: jest.fn()}))
+jest.mock('@/lib/ga', () => ({gaEvent: jest.fn()}))
 jest.mock('@/sanity/lib/image', () => ({urlFor: jest.fn(), getDimensionsFromRef: () => ({})}))
 
 const block = {
@@ -39,6 +42,37 @@ describe('VideoFeature', () => {
     fireEvent.click(screen.getByRole('button', {name: /Play video/}))
     expect(screen.getByTestId('mux-player')).toBeInTheDocument()
     expect(track).toHaveBeenCalledTimes(1)
+    expect(track).toHaveBeenCalledWith('Video Play', {placement: 'year-in-review'})
+  })
+
+  it('sends video_start and video_watched to Google Analytics from the player', () => {
+    jest.mocked(gaEvent).mockClear()
+    resetVideoTrackingForTests()
+    render(<VideoFeature {...block} analyticsLabel="Year in Review 2026" />)
+    fireEvent.click(screen.getByRole('button', {name: /Play video/}))
+    const player = screen.getByTestId('mux-player') as HTMLVideoElement
+    Object.defineProperty(player, 'duration', {value: 120, configurable: true})
+    const at = (seconds: number) => {
+      Object.defineProperty(player, 'currentTime', {value: seconds, configurable: true})
+      fireEvent.timeUpdate(player)
+    }
+    fireEvent.play(player)
+    const params = {
+      video_id: block.muxPlaybackId,
+      video_label: 'Year in Review 2026',
+      placement: 'videoFeature:year-in-review',
+      video_duration: 120,
+      autoplay: false,
+    }
+    expect(jest.mocked(gaEvent).mock.calls).toEqual([['video_start', params]])
+    for (let t = 0; t <= 89.5; t += 0.5) at(t)
+    expect(gaEvent).toHaveBeenCalledTimes(1)
+    at(90)
+    expect(jest.mocked(gaEvent).mock.calls).toEqual([
+      ['video_start', params],
+      ['video_watched', params],
+    ])
+    // The Vercel event is unchanged.
     expect(track).toHaveBeenCalledWith('Video Play', {placement: 'year-in-review'})
   })
 

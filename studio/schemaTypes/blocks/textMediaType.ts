@@ -2,6 +2,7 @@ import {defineField, defineType} from 'sanity'
 import {searchKeywordsField} from '../fields/searchKeywords'
 import {supportedByLogoFields} from '../fields/supportedByLogo'
 import {muxPlaybackIdField} from '../fields/muxPlaybackId'
+import {analyticsLabelField} from '../fields/analyticsLabel'
 
 const isPilot = (parent?: {appearance?: string}) =>
   parent?.appearance === 'featuredPilot' || parent?.appearance === 'pilotDialog'
@@ -242,6 +243,7 @@ export const textMedia = defineType({
             }),
           ],
         }),
+        analyticsLabelField(),
       ],
     }),
     defineField({

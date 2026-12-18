@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {supportedByLogoFields} from '../fields/supportedByLogo'
 import {muxPlaybackIdField} from '../fields/muxPlaybackId'
+import {analyticsLabelField} from '../fields/analyticsLabel'
 
 export const impactHeroType = defineType({
   name: 'impactHero',
@@ -100,6 +101,7 @@ export const impactHeroType = defineType({
             'Used for the play button label and the player, such as “The Gateway Fund video”. Defaults to the heading.',
           hidden: ({parent}) => !parent?.videoUrl && !parent?.muxPlaybackId,
         }),
+        analyticsLabelField({hidden: ({parent}) => !parent?.videoUrl && !parent?.muxPlaybackId}),
       ],
     }),
     defineField({
