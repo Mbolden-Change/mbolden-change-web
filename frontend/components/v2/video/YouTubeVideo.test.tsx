@@ -53,6 +53,7 @@ it('sends video_start on play and video_watched at 75% of real play', () => {
     video_label: 'The Gateway Fund video',
     placement: 'textMediaPopup:gateway-fund',
     video_duration: 100,
+    autoplay: false,
   })
   for (let t = 0.5; t <= 76; t += 0.5) report({currentTime: t})
   expect(names()).toEqual(['video_start', 'video_watched'])

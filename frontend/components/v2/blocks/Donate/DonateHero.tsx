@@ -146,7 +146,8 @@ export default function DonateHero({
   // Google Analytics: where the video sits and its name in reports.
   const holidayLabel = videoLabel(analyticsLabel, heading)
   const holidayTracking = useMemo(
-    () => ({placement: `donateHero:${_key ?? 'hero'}`, label: holidayLabel}),
+    // It starts by itself, muted: it counts only once the visitor turns the sound on.
+    () => ({placement: `donateHero:${_key ?? 'hero'}`, label: holidayLabel, autoplay: true}),
     [_key, holidayLabel],
   )
 

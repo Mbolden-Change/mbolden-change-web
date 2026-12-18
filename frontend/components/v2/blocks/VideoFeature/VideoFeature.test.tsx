@@ -62,6 +62,7 @@ describe('VideoFeature', () => {
       video_label: 'Year in Review 2026',
       placement: 'videoFeature:year-in-review',
       video_duration: 120,
+      autoplay: false,
     }
     expect(jest.mocked(gaEvent).mock.calls).toEqual([['video_start', params]])
     for (let t = 0; t <= 89.5; t += 0.5) at(t)

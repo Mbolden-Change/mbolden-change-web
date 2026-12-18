@@ -10,6 +10,8 @@ type Props = {
   poster?: string
   onPlay?: ReactEventHandler<HTMLVideoElement>
   onTimeUpdate?: ReactEventHandler<HTMLVideoElement>
+  onPause?: ReactEventHandler<HTMLVideoElement>
+  onVolumeChange?: ReactEventHandler<HTMLVideoElement>
   onEnded?: ReactEventHandler<HTMLVideoElement>
 }
 
@@ -20,6 +22,8 @@ export default function MuxPlayer({
   poster,
   onPlay,
   onTimeUpdate,
+  onPause,
+  onVolumeChange,
   onEnded,
 }: Props) {
   return (
@@ -31,6 +35,8 @@ export default function MuxPlayer({
       data-poster={poster}
       onPlay={onPlay}
       onTimeUpdate={onTimeUpdate}
+      onPause={onPause}
+      onVolumeChange={onVolumeChange}
       onEnded={onEnded}
     />
   )

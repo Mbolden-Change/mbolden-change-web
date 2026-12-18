@@ -32,6 +32,7 @@ describe('video_start', () => {
         video_label: 'Year in Review',
         placement: 'videoFeature:year-in-review',
         video_duration: 100,
+        autoplay: false,
       },
     ])
   })
@@ -65,6 +66,7 @@ describe('video_watched', () => {
       video_label: 'Year in Review',
       placement: 'videoFeature:year-in-review',
       video_duration: 100,
+      autoplay: false,
     })
   })
 
@@ -151,6 +153,124 @@ describe('video_watched', () => {
     window.history.pushState(null, '', '/donate')
     tracker.play(LENGTH)
     expect(names()).toEqual(['video_start', 'video_start'])
+  })
+})
+
+describe('a video that starts by itself (muted autoplay)', () => {
+  const AUTO = {videoId: 'holiday', placement: 'donateHero:donate02', label: 'Holiday video', autoplay: true}
+  const setActivation = (isActive: boolean | undefined) =>
+    Object.defineProperty(window.navigator, 'userActivation', {
+      value: isActive === undefined ? undefined : {isActive},
+      configurable: true,
+    })
+  afterEach(() => setActivation(undefined))
+
+  it('sends nothing when it plays to the end untouched', () => {
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 100)
+    tracker.pause()
+    tracker.ended(LENGTH)
+    expect(sent()).toEqual([])
+  })
+
+  it('sends video_start when the sound is turned on, then counts play from there', () => {
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 10)
+    tracker.unmuted(LENGTH)
+    expect(sent()).toEqual([
+      {
+        name: 'video_start',
+        video_id: 'holiday',
+        video_label: 'Holiday video',
+        placement: 'donateHero:donate02',
+        video_duration: 100,
+        autoplay: true,
+      },
+    ])
+    playThrough(tracker, 10.25, 59.75)
+    // 75% reached, but under half played since the sound came on.
+    playThrough(tracker, 60, 80)
+    expect(names()).toEqual(['video_start', 'video_watched'])
+    expect(sent()[1].autoplay).toBe(true)
+  })
+
+  it('does not count the play before the sound came on', () => {
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 60)
+    tracker.unmuted(LENGTH)
+    playThrough(tracker, 60.25, 100)
+    tracker.pause()
+    tracker.ended(LENGTH)
+    expect(names()).toEqual(['video_start'])
+  })
+
+  it('counts from a press of play after a pause', () => {
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 5)
+    tracker.pause()
+    expect(sent()).toEqual([])
+    tracker.play(LENGTH)
+    expect(names()).toEqual(['video_start'])
+    playThrough(tracker, 5, 75)
+    expect(names()).toEqual(['video_start', 'video_watched'])
+  })
+
+  it('counts from a restart after the end', () => {
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 100)
+    tracker.pause()
+    tracker.ended(LENGTH)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 75)
+    expect(names()).toEqual(['video_start', 'video_watched'])
+  })
+
+  it('sends each event once, however often the visitor interacts', () => {
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    tracker.unmuted(LENGTH)
+    tracker.unmuted(LENGTH)
+    playThrough(tracker, 0, 100)
+    tracker.pause()
+    tracker.ended(LENGTH)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 100)
+    expect(names()).toEqual(['video_start', 'video_watched'])
+  })
+
+  it('ignores a pause and resume the browser does by itself', () => {
+    setActivation(false)
+    const tracker = createVideoTracker(AUTO)
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 20)
+    tracker.pause()
+    tracker.play(LENGTH)
+    tracker.unmuted(LENGTH)
+    playThrough(tracker, 20, 100)
+    tracker.ended(LENGTH)
+    expect(sent()).toEqual([])
+    // The visitor's own click still counts.
+    setActivation(true)
+    tracker.play(LENGTH)
+    expect(names()).toEqual(['video_start'])
+  })
+
+  it('leaves a video started by a click unchanged', () => {
+    const tracker = createVideoTracker(META)
+    tracker.play(LENGTH)
+    tracker.unmuted(LENGTH)
+    tracker.pause()
+    tracker.play(LENGTH)
+    playThrough(tracker, 0, 75)
+    expect(sent().map((event) => [event.name, event.autoplay])).toEqual([
+      ['video_start', false],
+      ['video_watched', false],
+    ])
   })
 })
 

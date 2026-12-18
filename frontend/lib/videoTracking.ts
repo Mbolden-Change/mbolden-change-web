@@ -1,6 +1,9 @@
 /**
  * Google Analytics events for every video on the site: `video_start` on the
- * first play and `video_watched` once someone has really watched it. Both go
+ * first play and `video_watched` once someone has really watched it. A video
+ * that starts by itself (muted autoplay) sends nothing until the visitor
+ * interacts with its player: unmutes it, presses play after a pause, or
+ * restarts it. Play is counted only from that moment. Both events go
  * through gaEvent, so consent, Global Privacy Control and internal traffic are
  * handled there. Players report to this through components/v2/video
  * (useVideoTracking for Mux, YouTubeVideo for YouTube); no block sends these
@@ -13,6 +16,11 @@ export type VideoTracking = {
   placement: string
   /** A readable name for reports. Falls back to the video's ID. */
   label?: string | null
+  /**
+   * True for a video that starts by itself. Nothing is sent, and no play is
+   * counted, until the visitor interacts with the player.
+   */
+  autoplay?: boolean
 }
 
 type VideoMeta = VideoTracking & {
@@ -38,6 +46,10 @@ type VideoState = {
   startDue: boolean
   started: boolean
   watched: boolean
+  /** False for an autoplay video until the visitor interacts with its player. */
+  engaged: boolean
+  /** Paused or ended, so the next play is a press of play or a restart. */
+  halted: boolean
   /** Seconds of video actually played, added up between time reports. */
   played: number
   lastTime: number | null
@@ -57,7 +69,16 @@ function stateFor(meta: VideoMeta): VideoState {
   const key = `${meta.placement}|${meta.videoId}`
   let state = states.get(key)
   if (!state) {
-    state = {startDue: false, started: false, watched: false, played: 0, lastTime: null, duration: 0}
+    state = {
+      startDue: false,
+      started: false,
+      watched: false,
+      engaged: meta.autoplay !== true,
+      halted: false,
+      played: 0,
+      lastTime: null,
+      duration: 0,
+    }
     states.set(key, state)
   }
   return state
@@ -72,7 +93,25 @@ function send(name: 'video_start' | 'video_watched', meta: VideoMeta, state: Vid
     video_label: (meta.label?.trim() || meta.videoId).slice(0, MAX_LABEL),
     placement: meta.placement,
     video_duration: Math.round(state.duration),
+    autoplay: meta.autoplay === true,
   })
+}
+
+/**
+ * True when the visitor has just clicked, tapped or pressed a key, so a play or
+ * unmute is theirs and not the browser's (which pauses and resumes muted
+ * videos by itself). Browsers that can't tell count it as the visitor's.
+ */
+function visitorActed() {
+  const activation = (navigator as Navigator & {userActivation?: {isActive: boolean}}).userActivation
+  return activation ? activation.isActive : true
+}
+
+/** The visitor took over an autoplay video: play counts from here. */
+function engage(state: VideoState) {
+  state.engaged = true
+  state.played = 0
+  state.lastTime = null
 }
 
 function sendStartIfDue(meta: VideoMeta, state: VideoState) {
@@ -110,6 +149,13 @@ export function createVideoTracker(meta: VideoMeta) {
     play(duration?: number) {
       const state = stateFor(meta)
       if (validDuration(duration)) state.duration = duration
+      const resumed = state.halted
+      state.halted = false
+      if (!state.engaged) {
+        // An autoplay's own start isn't the visitor's. Play after a pause or the end is.
+        if (!resumed || !visitorActed()) return
+        engage(state)
+      }
       if (!state.started) state.startDue = true
       // What comes next continues from wherever play began, so it isn't read as a seek.
       state.lastTime = null
@@ -120,6 +166,7 @@ export function createVideoTracker(meta: VideoMeta) {
       const state = stateFor(meta)
       if (state.watched && state.started) return
       if (validDuration(duration)) state.duration = duration
+      if (!state.engaged) return
       sendStartIfDue(meta, state)
       if (state.watched || !Number.isFinite(currentTime)) return
       if (state.lastTime !== null) {
@@ -140,8 +187,24 @@ export function createVideoTracker(meta: VideoMeta) {
       const state = stateFor(meta)
       if (validDuration(duration)) state.duration = duration
       state.lastTime = null
-      if (state.watched || !validDuration(state.duration)) return
+      state.halted = true
+      if (!state.engaged || state.watched || !validDuration(state.duration)) return
       if (state.played >= state.duration * WATCHED_PLAYED) sendWatched(meta, state)
+    },
+    /** The video was paused. */
+    pause() {
+      stateFor(meta).halted = true
+    },
+    /** The sound was turned on. On an autoplay video this is the visitor taking over. */
+    unmuted(duration?: number) {
+      const state = stateFor(meta)
+      if (validDuration(duration)) state.duration = duration
+      if (state.engaged || !visitorActed()) return
+      engage(state)
+      if (state.halted) return
+      // Already playing: this is the start.
+      state.startDue = true
+      sendStartIfDue(meta, state)
     },
   }
 }
