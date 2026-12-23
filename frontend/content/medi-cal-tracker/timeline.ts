@@ -94,7 +94,7 @@ export const SCHEDULED: PolicyCard[] = [
   {
     status: 'Scheduled',
     when: 'Jul 1, 2027',
-    title: 'Dental cuts and new premiums',
+    title: 'Dental cuts, premiums and the end of the bridge',
     body: 'Full dental coverage ends for adults without satisfactory immigration status (emergency dental stays covered). Monthly premiums of $30 to $50 are scheduled to begin for those ages 19 to 59, with the amount to be set in May 2027. Immigrants who lost federal eligibility in October 2026 move to emergency-only coverage unless they qualify another way. Asset limits for older adults and people with disabilities drop to $21,000.',
     step: 10,
   },
