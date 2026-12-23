@@ -13,6 +13,7 @@ change for a data update.
 | `bay-geo.json` | County shapes for the tracker map and the homepage map. Changes only if the map does. |
 | `timeline.ts` | The numbered policy steps and their cards (`TIMELINE`), the "Latest data" card (`LATEST_STEP`) and the yellow "Policy Impacts in 2027" cards. |
 | `notes.ts` | The handwritten notes: image files in `public/medi-cal-tracker/notes/`. |
+| `help-languages.ts` | The "Worried about your own Medi-Cal?" box in Spanish, Vietnamese and Chinese, with a `reviewed` switch per language. The live site offers only reviewed languages; Vercel previews offer all of them. English lives in `components/v2/tracker/TrackerHelp.tsx`. |
 
 The components import these files, so there is one copy of the data. The
 homepage block loads `series.json` and `bay-geo.json` only when it is close to
