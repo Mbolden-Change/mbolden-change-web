@@ -172,3 +172,26 @@ export function createTrackerEngagement() {
     },
   }
 }
+
+// Google Analytics: one `tracker_help_click` per page view of the tracker,
+// for the "Worried about your own Medi-Cal?" box. It is separate from
+// `tracker_engaged` and never counts toward it.
+
+/** On each link in the help box. */
+export const TRACKER_HELP_SELECTOR = 'a[data-tracker-help]'
+
+/**
+ * One per page view: call it when the tracker mounts, then pass it every
+ * click. The event goes out the first time the reader clicks a link in the
+ * help box and never again on that page view. It carries nothing: not which
+ * link, not the phone number, not the address. Google Analytics gets nothing
+ * after Decline or with Global Privacy Control on.
+ */
+export function createTrackerHelpClick() {
+  let sent = false
+  return (target: EventTarget | null) => {
+    if (sent || !(target instanceof Element) || !target.closest(TRACKER_HELP_SELECTOR)) return
+    sent = true
+    gaEvent('tracker_help_click')
+  }
+}

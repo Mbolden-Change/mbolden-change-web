@@ -1,6 +1,7 @@
 import {track} from '@vercel/analytics'
 import {
   createTrackerEngagement,
+  createTrackerHelpClick,
   funderContactLocation,
   GATEWAY_EMAIL_SELECTOR,
   gatewayEmailLink,
@@ -239,5 +240,67 @@ describe('tracker_engaged', () => {
       ['Tracker Step', {step: 7}],
     ])
     expect(events('tracker_engaged')).toHaveLength(0)
+  })
+})
+
+describe('tracker_help_click', () => {
+  const page = () => {
+    document.body.innerHTML =
+      '<a id="tel" href="tel:+18888043536" data-tracker-help>888-804-3536</a>' +
+      '<a id="changes" href="https://healthconsumer.org/medi-cal-changes-and-what-you-need-to-know/" data-tracker-help><span>read</span></a>' +
+      '<a id="about" href="#about">About</a><a id="mail" href="mailto:info@mboldenchange.org">info</a><button id="next">Next</button>'
+    return (selector: string) => document.querySelector(selector)
+  }
+
+  it('sends one event for the first help link, with nothing saying which link, and never again', () => {
+    startGa()
+    const $ = page()
+    const helpClick = createTrackerHelpClick()
+    helpClick($('#next'))
+    helpClick($('#about'))
+    helpClick(null)
+    expect(events('tracker_help_click')).toHaveLength(0)
+    helpClick($('#changes span'))
+    helpClick($('#tel'))
+    helpClick($('#changes'))
+    expect(events('tracker_help_click')).toHaveLength(1)
+    const sent = JSON.stringify(events('tracker_help_click')[0].slice(2))
+    expect(sent).not.toMatch(/888|tel:|healthconsumer|link|read/i)
+  })
+
+  it('counts again on the next page view', () => {
+    startGa()
+    const $ = page()
+    createTrackerHelpClick()($('#tel'))
+    createTrackerHelpClick()($('#tel'))
+    expect(events('tracker_help_click')).toHaveLength(2)
+  })
+
+  it('never sends or counts toward tracker_engaged, and tracker_engaged never sends it', () => {
+    startGa()
+    const $ = page()
+    const engagement = createTrackerEngagement()
+    const helpClick = createTrackerHelpClick()
+    for (const id of ['#tel', '#changes']) {
+      engagement.click($(id))
+      helpClick($(id))
+    }
+    expect(events('tracker_engaged')).toHaveLength(0)
+    engagement.step(1)
+    engagement.step(2)
+    expect(events('tracker_engaged')).toHaveLength(0)
+    engagement.step(3)
+    helpClick($('#about'))
+    helpClick($('#mail'))
+    expect(events('tracker_engaged')).toHaveLength(1)
+    expect(events('tracker_engaged')[0][2]).toMatchObject({trigger: 'steps'})
+    expect(events('tracker_help_click')).toHaveLength(1)
+  })
+
+  it('sends nothing with Global Privacy Control on', () => {
+    setGpc(true)
+    startGa()
+    createTrackerHelpClick()(page()('#tel'))
+    expect(events('tracker_help_click')).toHaveLength(0)
   })
 })
