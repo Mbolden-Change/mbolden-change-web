@@ -569,6 +569,8 @@ export type TimelineMilestone = {
   year: string;
   title: string;
   text: string;
+  linkLabel?: string;
+  linkUrl?: string;
 };
 
 export type VisionMission = {
