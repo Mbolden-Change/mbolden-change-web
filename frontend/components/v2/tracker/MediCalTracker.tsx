@@ -15,7 +15,7 @@ import {
   SCHEDULED,
   TIMELINE,
 } from '@/content/medi-cal-tracker/timeline'
-import {createTrackerEngagement, trackTrackerLens, trackTrackerStep} from '@/lib/analytics'
+import {createTrackerEngagement, createTrackerHelpClick, trackTrackerLens, trackTrackerStep} from '@/lib/analytics'
 import {mountTracker, type LangData, type SeriesData} from './engine'
 import styles from './MediCalTracker.module.scss'
 
@@ -25,6 +25,9 @@ const khmer = Noto_Sans_Khmer({subsets: ['khmer'], weight: ['400'], variable: '-
 
 const MediCal = () => <span style={{whiteSpace: 'nowrap'}}>Medi-Cal</span>
 const Beta = () => <span className="beta">Beta</span>
+
+// The Health Consumer Alliance page that holds the 2027 changes and the current privacy guide with its translations.
+const HCA_CHANGES = 'https://healthconsumer.org/medi-cal-changes-and-what-you-need-to-know/'
 
 /**
  * The Bay Area Medi-Cal Enrollment Tracker (/medi-cal-tracker). This renders
@@ -39,7 +42,12 @@ export default function MediCalTracker() {
     if (!el) return
     // Google Analytics: one tracker_engaged for this page view.
     const engagement = createTrackerEngagement()
-    const onClick = (event: MouseEvent) => engagement.click(event.target)
+    // And one tracker_help_click, the first time a link in the help box is clicked.
+    const helpClick = createTrackerHelpClick()
+    const onClick = (event: MouseEvent) => {
+      engagement.click(event.target)
+      helpClick(event.target)
+    }
     el.addEventListener('click', onClick)
     const unmount = mountTracker(el, {
       series: series as SeriesData,
@@ -81,6 +89,30 @@ export default function MediCalTracker() {
             </p>
           </div>
         </header>
+
+        {/* Always on the page, above the explorer: not a pop-up and not dismissible. */}
+        <section className="help" aria-labelledby="help-h">
+          <div className="wrap">
+            <h2 id="help-h">
+              Worried about your own <MediCal />?
+            </h2>
+            <p>
+              The Health Consumer Alliance offers free legal help to people trying to get or keep their coverage. Call{' '}
+              <a href="tel:+18888043536" data-tracker-help style={{whiteSpace: 'nowrap'}}>
+                888-804-3536
+              </a>{' '}
+              or{' '}
+              <a href={HCA_CHANGES} target="_blank" rel="noopener noreferrer" data-tracker-help>
+                read what’s changing in 2027
+              </a>
+              . If you’re worried about immigration status, start with their{' '}
+              <a href={HCA_CHANGES} target="_blank" rel="noopener noreferrer" data-tracker-help>
+                privacy guide for immigrants on <MediCal />
+              </a>
+              .
+            </p>
+          </div>
+        </section>
 
         <section className="stage" id="explore" aria-label="Interactive enrollment explorer">
           <div className="wrap">
@@ -199,6 +231,13 @@ export default function MediCalTracker() {
             </p>
           </div>
         </section>
+
+        {/* A plain link, so the simulator loads as its own document and gets its security policy. */}
+        <div className="onward">
+          <div className="wrap">
+            <a href="/simulator">See what cuts do to one family’s budget</a>
+          </div>
+        </div>
 
         <section className="band sofar" id="sofar">
           <div className="wrap">

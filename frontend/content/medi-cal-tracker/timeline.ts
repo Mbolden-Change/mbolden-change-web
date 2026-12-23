@@ -35,7 +35,7 @@ export const TIMELINE: TimelineEvent[] = [
   {m:'2026-10',d:'October 1, 2026',t:'Federal rules narrow which immigrants qualify',b:'H.R. 1 narrows which lawfully present immigrants, such as refugees and asylees, qualify for federally funded Medi-Cal. California keeps covering them with state-funded full-scope Medi-Cal through June 30, 2027.',ch:['Took effect: October 1, 2026']},
   {m:'2027-01',d:'January 1, 2027',t:'Work rules start for many adults',b:'Adults ages 19 to 64 in the ACA expansion group must show 80 hours a month of work, school or volunteering, unless exempt. If CMS approves California’s plan, no one loses Medi-Cal only for missing the work rules through June 30, 2027. The state has also asked to delay the rules to July 1, 2027.',ch:['Scheduled: January 1, 2027'],f:1},
   {m:'2027-03',d:'March 1, 2027',t:'Renewals every six months',b:'Some adults ages 19 to 64 must renew Medi-Cal every six months instead of once a year. DHCS expects more people to lose coverage over paperwork.',ch:['Scheduled: March 1, 2027'],f:1},
-  {m:'2027-07',d:'July 1, 2027',t:'Dental cuts, premiums and the end of the bridge',b:'Full dental coverage ends for adults without satisfactory immigration status (emergency dental stays covered), and $50 monthly premiums are scheduled for those ages 19 to 59, subject to next year’s budget. Immigrants who lost federal eligibility in October 2026 move to emergency-only coverage unless they qualify another way. Asset limits for older adults and people with disabilities drop to $21,000.',ch:['Scheduled: July 1, 2027'],f:1},
+  {m:'2027-07',d:'July 1, 2027',t:'Dental cuts, premiums and the end of the bridge',b:'Full dental coverage ends for adults without satisfactory immigration status (emergency dental stays covered). Monthly premiums of $30 to $50 are scheduled to begin for those ages 19 to 59, with the amount to be set in May 2027. Immigrants who lost federal eligibility in October 2026 move to emergency-only coverage unless they qualify another way. Asset limits for older adults and people with disabilities drop to $21,000.',ch:['Scheduled: July 1, 2027'],f:1},
 ]
 
 /**
@@ -95,7 +95,7 @@ export const SCHEDULED: PolicyCard[] = [
     status: 'Scheduled',
     when: 'Jul 1, 2027',
     title: 'Dental cuts, premiums and the end of the bridge',
-    body: 'Full dental coverage ends for adults without satisfactory immigration status (emergency dental stays covered), and $50 monthly premiums are scheduled for those ages 19 to 59, subject to next year’s budget. Immigrants who lost federal eligibility in October 2026 move to emergency-only coverage unless they qualify another way. Asset limits for older adults and people with disabilities drop to $21,000.',
+    body: 'Full dental coverage ends for adults without satisfactory immigration status (emergency dental stays covered). Monthly premiums of $30 to $50 are scheduled to begin for those ages 19 to 59, with the amount to be set in May 2027. Immigrants who lost federal eligibility in October 2026 move to emergency-only coverage unless they qualify another way. Asset limits for older adults and people with disabilities drop to $21,000.',
     step: 10,
   },
 ]

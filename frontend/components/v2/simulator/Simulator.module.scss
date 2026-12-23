@@ -2199,6 +2199,30 @@ $phone: 767px;
   }
 }
 
+// The results screen's link to the Medi-Cal tracker (California mode only).
+// :link and :visited are named so the underline wins over the site's reset.
+.trackerLink,
+.trackerLink:link,
+.trackerLink:visited {
+  display: inline-block;
+  padding: 0.625rem 0;
+  color: var(--brand-black);
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: var(--brand-aqua-teal);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+
+  &::after {
+    content: '→';
+    display: inline-block; // keeps the underline off the arrow
+    margin-left: 0.5rem;
+  }
+}
+
 .unclaimed {
   border: 2px dashed var(--brand-fuchsia);
 }

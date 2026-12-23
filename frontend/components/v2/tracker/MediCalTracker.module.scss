@@ -135,6 +135,43 @@
       vertical-align: 2px;
     }
 
+    // ——— Help box ———
+    .help {
+      background: var(--card);
+      padding: clamp(20px, 3vw, 32px) max(5vw, 16px);
+    }
+
+    .help h2 {
+      font-size: clamp(24px, 2.6vw, 30px);
+    }
+
+    .help p {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .help a {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .help a:focus-visible {
+      outline: 3px solid var(--brand-aqua-teal);
+      outline-offset: 2px;
+    }
+
+    // On a phone each link is at least 44px tall to tap. The padding adds
+    // to the link's tap area without moving the lines.
+    @media (max-width: 860px) {
+      .help p {
+        line-height: 1.75;
+      }
+
+      .help a {
+        padding: 12px 0;
+      }
+    }
+
     // ——— Explorer ———
     .stage {
       background: var(--stage);
@@ -841,6 +878,33 @@
       .axis span.o {
         display: none;
       }
+    }
+
+    // ——— Link to the Safety Net Simulator ———
+    .onward {
+      background: var(--s2);
+      padding: 14px max(4vw, 14px);
+    }
+
+    .onward a,
+    .onward a:link,
+    .onward a:visited {
+      display: inline-block;
+      padding: 10px 0;
+      color: var(--yel);
+      font: 700 20px/1.2 var(--font-h);
+    }
+
+    // inline-block keeps the link's underline off the arrow.
+    .onward a::after {
+      content: '→';
+      display: inline-block;
+      margin-left: 8px;
+    }
+
+    .onward a:focus-visible {
+      outline: 3px solid var(--yel);
+      outline-offset: 2px;
     }
 
     // ——— What We're Seeing ———

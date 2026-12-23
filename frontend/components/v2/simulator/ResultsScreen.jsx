@@ -478,6 +478,12 @@ export default function ResultsScreen({ household, region, adjustedExpenses, fin
                     childcare subsidies, these buffers disappear — and families fall harder.
                   </em>
                 </p>
+                {/* California mode only: this whole block is. Leaving the simulator is a full page load (Simulator.jsx). */}
+                <p>
+                  <a className={styles.trackerLink} href="/medi-cal-tracker" data-sim="tracker-link">
+                    See who is losing Medi-Cal in the Bay Area
+                  </a>
+                </p>
               </div>
             )}
           </div>
