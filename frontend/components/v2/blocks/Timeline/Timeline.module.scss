@@ -167,6 +167,52 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   text-align: left;
 }
 
+// Optional link after a milestone's text. At least 44px tall to tap.
+// .copy .link (not .link alone) so the color and underline outrank the global
+// a:link / a:visited / a:hover / a:active reset in globals.css.
+.copy .link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--brand-black);
+  text-decoration: none;
+
+  &:hover .linkText,
+  &:focus-visible .linkText {
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--brand-fuchsia);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--brand-aqua-teal);
+    outline-offset: 2px;
+  }
+}
+
+// The underline sits on the words only, not under the play triangle.
+.linkText {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+// Play triangle before links that open a video pop-up.
+.play {
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.75rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
 .cta {
   display: inline-flex;
   align-items: center;
@@ -199,6 +245,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 @media (prefers-reduced-motion: reduce) {
   .marker,
+  .linkText,
   .cta {
     transition: none;
   }

@@ -20,6 +20,23 @@ function markerColor(index: number, count: number) {
 }
 
 /**
+ * Optional text link after a milestone's text. A plain <a>, so a link to
+ * #section-id keeps that exact href and opens the matching pop-up
+ * (useHashDialog). Renders nothing unless both fields are filled in.
+ */
+function MilestoneLink({label, url}: {label?: string; url?: string}) {
+  const text = label?.trim()
+  const href = url?.trim()
+  if (!text || !href) return null
+  return (
+    <a href={href} className={styles.link}>
+      {href.startsWith('#') && <span className={styles.play} aria-hidden="true" />}
+      <span className={styles.linkText}>{text}</span>
+    </a>
+  )
+}
+
+/**
  * Milestones on a vertical line that fills as you scroll; each milestone
  * rises in as it's reached. The page renders it complete, and it stays
  * complete with reduced motion.
@@ -111,6 +128,7 @@ export default function Timeline({eyebrow, heading, milestones, cta}: TimelinePr
                 <div className={styles.copy}>
                   <h3 className={styles.title}>{item.title}</h3>
                   <p className={styles.text}>{item.text}</p>
+                  <MilestoneLink label={item.linkLabel} url={item.linkUrl} />
                 </div>
               </li>
             ))}
