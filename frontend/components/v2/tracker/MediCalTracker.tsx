@@ -16,7 +16,9 @@ import {
   TIMELINE,
 } from '@/content/medi-cal-tracker/timeline'
 import {createTrackerEngagement, createTrackerHelpClick, trackTrackerLens, trackTrackerStep} from '@/lib/analytics'
+import type {HelpLanguage} from '@/content/medi-cal-tracker/help-languages'
 import {mountTracker, type LangData, type SeriesData} from './engine'
+import TrackerHelp from './TrackerHelp'
 import styles from './MediCalTracker.module.scss'
 
 // Only for the Khmer name in the language list (ខ្មែរ). Served from this
@@ -26,15 +28,14 @@ const khmer = Noto_Sans_Khmer({subsets: ['khmer'], weight: ['400'], variable: '-
 const MediCal = () => <span style={{whiteSpace: 'nowrap'}}>Medi-Cal</span>
 const Beta = () => <span className="beta">Beta</span>
 
-// The Health Consumer Alliance page that holds the 2027 changes and the current privacy guide with its translations.
-const HCA_CHANGES = 'https://healthconsumer.org/medi-cal-changes-and-what-you-need-to-know/'
-
 /**
  * The Bay Area Medi-Cal Enrollment Tracker (/medi-cal-tracker). This renders
  * the page's words; engine.ts draws the map, timeline and county panel into
  * it. The copy matches the approved build word for word.
+ *
+ * `helpLanguages` are the help box's other languages this deployment offers.
  */
-export default function MediCalTracker() {
+export default function MediCalTracker({helpLanguages = []}: {helpLanguages?: HelpLanguage[]}) {
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -90,29 +91,7 @@ export default function MediCalTracker() {
           </div>
         </header>
 
-        {/* Always on the page, above the explorer: not a pop-up and not dismissible. */}
-        <section className="help" aria-labelledby="help-h">
-          <div className="wrap">
-            <h2 id="help-h">
-              Worried about your own <MediCal />?
-            </h2>
-            <p>
-              The Health Consumer Alliance offers free legal help to people trying to get or keep their coverage. Call{' '}
-              <a href="tel:+18888043536" data-tracker-help style={{whiteSpace: 'nowrap'}}>
-                888-804-3536
-              </a>{' '}
-              or{' '}
-              <a href={HCA_CHANGES} target="_blank" rel="noopener noreferrer" data-tracker-help>
-                read what’s changing in 2027
-              </a>
-              . If you’re worried about immigration status, start with their{' '}
-              <a href={HCA_CHANGES} target="_blank" rel="noopener noreferrer" data-tracker-help>
-                privacy guide for immigrants on <MediCal />
-              </a>
-              .
-            </p>
-          </div>
-        </section>
+        <TrackerHelp languages={helpLanguages} />
 
         <section className="stage" id="explore" aria-label="Interactive enrollment explorer">
           <div className="wrap">

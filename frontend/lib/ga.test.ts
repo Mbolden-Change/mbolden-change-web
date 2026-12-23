@@ -11,6 +11,7 @@ import {
   isConsentTimezone,
   resetGaForTests,
   scrubAddresses,
+  scrubHelpLinks,
   saveConsentChoice,
   startGa,
   stopGa,
@@ -94,6 +95,36 @@ describe('scrubAddresses', () => {
   it('cleans each line of a batch', () => {
     const body = 'en=scroll&dl=http%3A%2F%2Flocalhost%2Fsearch%3Fq%3Done\r\nen=click&dl=http%3A%2F%2Flocalhost%2Fsearch%3Fq%3Dtwo'
     expect(scrubAddresses(body)).toBe('en=scroll&dl=http%3A%2F%2Flocalhost%2Fsearch\r\nen=click&dl=http%3A%2F%2Flocalhost%2Fsearch')
+  })
+})
+
+describe('the help box language stays out of Google Analytics', () => {
+  it('drops a #help-… address and keeps any other # part', () => {
+    expect(cleanUrl('https://www.mboldenchange.org/medi-cal-tracker?utm_source=flyer#help-zh-Hant')).toBe(
+      'https://www.mboldenchange.org/medi-cal-tracker?utm_source=flyer',
+    )
+    expect(cleanUrl('https://www.mboldenchange.org/medi-cal-tracker#help-vi')).toBe('https://www.mboldenchange.org/medi-cal-tracker')
+    expect(cleanUrl('https://www.mboldenchange.org/medi-cal-tracker#about')).toBe('https://www.mboldenchange.org/medi-cal-tracker#about')
+  })
+
+  it('leaves only the site in a click or download hit for a guide', () => {
+    const guide = 'https://healthconsumer.org/wp/wp-content/uploads/2025/11/HCA-immigration-privacy-KYR_Vietnamese_2025.pdf'
+    const hit =
+      `https://www.google-analytics.com/g/collect?v=2&en=file_download&ep.link_url=${encodeURIComponent(guide)}` +
+      `&ep.link_text=${encodeURIComponent('hướng dẫn về quyền riêng tư')}&ep.file_name=HCA-immigration-privacy-KYR_Vietnamese_2025&ep.file_extension=pdf`
+    const cleaned = decodeURIComponent(scrubHelpLinks(hit))
+    expect(cleaned).not.toMatch(/Vietnamese|hướng|KYR/)
+    expect(cleaned).toContain('ep.link_url=https://healthconsumer.org/&')
+    expect(cleaned).toContain('en=file_download')
+
+    const body = `en=scroll\r\nen=click&ep.link_url=${encodeURIComponent(guide.replace('Vietnamese', 'Spanish'))}&ep.outbound=true`
+    expect(scrubHelpLinks(body)).toBe(`en=scroll\r\nen=click&ep.link_url=${encodeURIComponent('https://healthconsumer.org/')}&ep.outbound=true`)
+  })
+
+  it('leaves other links alone', () => {
+    const hit = 'https://www.google-analytics.com/g/collect?v=2&en=click&ep.link_url=https%3A%2F%2Fwww.dhcs.ca.gov%2Fa.pdf&ep.link_text=DHCS'
+    expect(scrubHelpLinks(hit)).toBe(hit)
+    expect(scrubHelpLinks('en=page_view&dl=x')).toBe('en=page_view&dl=x')
   })
 })
 

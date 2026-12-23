@@ -1,5 +1,6 @@
 import type {Metadata} from 'next'
 import MediCalTracker from '@/components/v2/tracker/MediCalTracker'
+import {offeredHelpLanguages} from '@/content/medi-cal-tracker/help-languages'
 import {openGraphFor, twitterFor} from '@/lib/siteMetadata'
 
 const TITLE = 'Bay Area Medi-Cal Enrollment Tracker'
@@ -26,5 +27,6 @@ export const metadata: Metadata = {
 
 /** The Bay Area Medi-Cal Enrollment Tracker. Its numbers and timeline live in content/medi-cal-tracker. */
 export default function MediCalTrackerPage() {
-  return <MediCalTracker />
+  // Decided here, on the server, so the live site is never sent a translation that hasn't been reviewed.
+  return <MediCalTracker helpLanguages={offeredHelpLanguages()} />
 }

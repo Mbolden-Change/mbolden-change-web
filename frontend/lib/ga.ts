@@ -88,8 +88,12 @@ const NO_QUERY_PATHS = ['/search', '/legal-providers']
 const isNoQueryPath = (pathname: string) =>
   NO_QUERY_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
 
+/** /medi-cal-tracker#help-es and the like: the help box's language addresses. */
+export const HELP_LANGUAGE_HASH = /^#help-/i
+
 /**
- * The address as Google Analytics gets it. /search and /legal-providers lose
+ * The address as Google Analytics gets it. A #help-… address loses its #
+ * part on every page. /search and /legal-providers lose
  * their whole query string (what someone searched for is never sent). Every
  * other address keeps only utm_* and gclid.
  */
@@ -106,6 +110,8 @@ export function cleanUrl(raw: string | null | undefined): string {
     url.hash = ''
     return url.toString()
   }
+  // The tracker's #help-vi style addresses say which language someone reads.
+  if (HELP_LANGUAGE_HASH.test(url.hash)) url.hash = ''
   const kept = new URLSearchParams()
   url.searchParams.forEach((value, key) => {
     const name = key.toLowerCase()
@@ -355,12 +361,45 @@ export function scrubAddresses(text: string): string {
   })
 }
 
+/** The Health Consumer Alliance's site, where the help box's guides live. */
+const HELP_GUIDE_HOST = /^(?:[a-z0-9-]+\.)*healthconsumer\.org$/i
+
+/**
+ * The tracker's help box links to a privacy guide in the reader's language,
+ * and the guide's address and link text say which language that is. Enhanced
+ * Measurement in Google's admin can report clicks on outside links and file
+ * downloads with exactly those details. For a link to healthconsumer.org,
+ * only the site is left in such a hit: not the file, not the link's words.
+ */
+export function scrubHelpLinks(text: string): string {
+  return text
+    .split(/(\r?\n)/)
+    .map((hit) => {
+      const link = /(?:^|[?&])ep\.link_url=([^&\r\n]*)/.exec(hit)
+      if (!link) return hit
+      try {
+        if (!HELP_GUIDE_HOST.test(new URL(decodeURIComponent(link[1])).hostname)) return hit
+      } catch {
+        return hit
+      }
+      return hit.replace(
+        /(^|[?&])ep\.(link_url|link_text|link_id|link_classes|file_name)=[^&\r\n]*/g,
+        (_match, lead: string, key: string) =>
+          `${lead}ep.${key}=${key === 'link_url' ? encodeURIComponent('https://healthconsumer.org/') : ''}`,
+      )
+    })
+    .join('')
+}
+
+/** Everything that is taken out of a request to Google before it leaves. */
+const scrubHit = (text: string) => scrubHelpLinks(scrubAddresses(text))
+
 /**
  * The last check before anything leaves for Google. The tag can send hits of
  * its own, with the full address: Enhanced Measurement in Google's admin
  * sends a page view whenever the address changes, such as on a new search.
- * Every request to Google passes through here, so a search query can't go
- * out whatever is switched on in the admin. After Decline on a page where the
+ * Every request to Google passes through here, so a search query or the
+ * help box's language can't go out whatever is switched on in the admin. After Decline on a page where the
  * tag is already running, its requests are stopped here instead of sent.
  */
 function guardAddresses() {
@@ -373,8 +412,8 @@ function guardAddresses() {
         // Reported as sent, so the tag doesn't retry another way.
         if (isStopped(String(url))) return true
         if (GOOGLE_REQUEST.test(String(url))) {
-          target = scrubAddresses(String(url))
-          if (typeof data === 'string') body = scrubAddresses(data)
+          target = scrubHit(String(url))
+          if (typeof data === 'string') body = scrubHit(data)
         }
       } catch {
         target = url
@@ -394,8 +433,8 @@ function guardAddresses() {
         return Promise.resolve(typeof Response === 'function' ? new Response(null, {status: 204}) : (undefined as never))
       }
       if (typeof input === 'string' && GOOGLE_REQUEST.test(input)) {
-        target = scrubAddresses(input)
-        if (typeof init?.body === 'string') options = {...init, body: scrubAddresses(init.body)}
+        target = scrubHit(input)
+        if (typeof init?.body === 'string') options = {...init, body: scrubHit(init.body)}
       }
     } catch {
       target = input
