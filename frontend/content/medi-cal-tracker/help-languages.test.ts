@@ -10,16 +10,26 @@ describe('help box languages', () => {
     ])
   })
 
-  it('gives every body the phone number once and one bracketed guide link to a Health Consumer Alliance PDF', () => {
+  it('gives every body the phone number once and no guide link', () => {
     for (const language of HELP_LANGUAGES) {
       const parts = helpBodyParts(language.body)
       expect(parts.filter((part) => part.kind === 'phone').map((part) => part.text)).toEqual([HELP_PHONE.text])
-      expect(parts.filter((part) => part.kind === 'guide')).toHaveLength(1)
-      // Nothing is lost or added: the parts spell the body, minus the two brackets.
-      expect(parts.map((part) => part.text).join('')).toBe(language.body.replace(/[[\]]/g, ''))
-      expect(language.guide).toMatch(/^https:\/\/healthconsumer\.org\/.+\.pdf$/)
+      expect(parts.filter((part) => part.kind === 'guide')).toHaveLength(0)
+      // Nothing is lost or added: the parts spell the body.
+      expect(parts.map((part) => part.text).join('')).toBe(language.body)
+      expect(language.guide).toBeUndefined()
     }
     expect(HELP_PHONE.href).toBe('tel:+18888043536')
+  })
+
+  it('still splits out words in [brackets] as a guide link', () => {
+    expect(helpBodyParts('Call 888-804-3536. Start with [the guide].')).toEqual([
+      {kind: 'text', text: 'Call '},
+      {kind: 'phone', text: '888-804-3536'},
+      {kind: 'text', text: '. Start with '},
+      {kind: 'guide', text: 'the guide'},
+      {kind: 'text', text: '.'},
+    ])
   })
 
   it('offers only reviewed languages on the live site and all of them on a preview', () => {

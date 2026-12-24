@@ -51,16 +51,39 @@ describe('the help box languages', () => {
       expect(screen.getByRole('status')).toHaveTextContent(language.heading)
       expect(screen.getByRole('status')).toHaveAttribute('lang', language.code)
 
+      // The phone link is the only link: no language has a guide link.
+      expect(screen.getAllByRole('link')).toHaveLength(1)
       expect(screen.getByRole('link', {name: '888-804-3536'})).toHaveAttribute('href', 'tel:+18888043536')
-      const guide = screen.getAllByRole('link')[1]
-      expect(guide).toHaveAttribute('href', language.guide)
-      expect(guide).toHaveAttribute('target', '_blank')
-      expect(guide).toHaveAttribute('rel', 'noopener noreferrer')
-      expect(guide.textContent).not.toMatch(/[[\]]/)
     }
     fireEvent.click(button('English'))
     expect(heading()).toHaveTextContent('Worried about your own Medi-Cal?')
     expect(screen.getByRole('status')).toHaveTextContent('Worried about your own Medi-Cal?')
+  })
+
+  it('has no privacy guide sentence or link in English', () => {
+    render(<TrackerHelp languages={HELP_LANGUAGES} />)
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(['888-804-3536', 'read what’s changing in 2027'])
+    expect(heading().nextElementSibling).toHaveTextContent(
+      'The Health Consumer Alliance offers free legal help to people trying to get or keep their coverage. Call 888-804-3536 or read what’s changing in 2027.',
+    )
+    expect(document.body.innerHTML).not.toMatch(/immigration|privacy|\.pdf/i)
+  })
+
+  it('still turns words in [brackets] into a link to the guide, in a new tab', () => {
+    const withGuide = {
+      ...vietnamese[0],
+      body: `${vietnamese[0].body} Xem [hướng dẫn về Medi-Cal].`,
+      guide: 'https://example.org/guide.pdf',
+    }
+    render(<TrackerHelp languages={[withGuide]} />)
+    fireEvent.click(button(withGuide.name))
+    const guide = screen.getAllByRole('link')[1]
+    expect(guide).toHaveAttribute('href', withGuide.guide)
+    expect(guide).toHaveAttribute('target', '_blank')
+    expect(guide).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(guide).toHaveAttribute('data-tracker-help')
+    expect(guide.textContent).toBe('hướng dẫn về Medi-Cal (opens in a new tab)')
   })
 
   it('remembers nothing and leaves the address alone', () => {
@@ -124,6 +147,7 @@ describe('the help box languages', () => {
       helpClick(button(language.name))
     }
     expect(gaEvent).not.toHaveBeenCalled()
+    fireEvent.click(button('English'))
     helpClick(screen.getAllByRole('link')[1])
     fireEvent.click(button('Tiếng Việt'))
     helpClick(screen.getByRole('link', {name: '888-804-3536'}))
