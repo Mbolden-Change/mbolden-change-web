@@ -14,7 +14,7 @@ const withMediCal = (text: string) =>
     </Fragment>
   ))
 
-// The Health Consumer Alliance page that holds the 2027 changes and the current privacy guide with its translations.
+// The Health Consumer Alliance page that holds the 2027 changes.
 const HCA_CHANGES = 'https://healthconsumer.org/medi-cal-changes-and-what-you-need-to-know/'
 
 const ENGLISH_HEADING = 'Worried about your own Medi-Cal?'
@@ -73,7 +73,7 @@ export default function TrackerHelp({languages}: {languages: HelpLanguage[]}) {
                   <a key={i} href={HELP_PHONE.href} data-tracker-help style={{whiteSpace: 'nowrap'}}>
                     {part.text}
                   </a>
-                ) : part.kind === 'guide' ? (
+                ) : part.kind === 'guide' && chosen.guide ? (
                   <a key={i} href={chosen.guide} target="_blank" rel="noopener noreferrer" data-tracker-help>
                     {withMediCal(part.text)}
                     <span className="helpsr" lang="en">
@@ -100,10 +100,6 @@ export default function TrackerHelp({languages}: {languages: HelpLanguage[]}) {
               or{' '}
               <a href={HCA_CHANGES} target="_blank" rel="noopener noreferrer" data-tracker-help>
                 read what’s changing in 2027
-              </a>
-              . If you’re worried about immigration status, start with their{' '}
-              <a href={HCA_CHANGES} target="_blank" rel="noopener noreferrer" data-tracker-help>
-                privacy guide for immigrants on <MediCal />
               </a>
               .
             </p>

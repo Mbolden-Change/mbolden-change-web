@@ -6,8 +6,9 @@
  * The words are Minh's, character for character: don't translate, correct or
  * reword them here.
  *
- * In `body`, the phone number becomes the phone link and the words in
- * [brackets] become the link to `guide` (the brackets are not shown).
+ * In `body`, the phone number becomes the phone link and any words in
+ * [brackets] become the link to `guide` (the brackets are not shown). No
+ * language has a bracketed link or a `guide` at the moment.
  *
  * The review switch: on the live site only languages with `reviewed: true`
  * are offered, and their # addresses work. A language marked `false` shows on
@@ -25,8 +26,8 @@ export type HelpLanguage = {
   reviewed: boolean
   heading: string
   body: string
-  /** The Health Consumer Alliance privacy guide in this language (PDF). */
-  guide: string
+  /** Where the words in [brackets] in `body` link to. Without it they show as plain words. */
+  guide?: string
 }
 
 /** The same number in every language. */
@@ -39,8 +40,7 @@ export const HELP_LANGUAGES: HelpLanguage[] = [
     name: 'Español',
     reviewed: true,
     heading: '¿Le preocupa su propio Medi-Cal?',
-    body: 'La Alianza de Salud para el Consumidor (Health Consumer Alliance) ofrece ayuda legal gratuita a personas que buscan obtener o mantener su cobertura. Llame al 888-804-3536. Si le preocupa su estatus migratorio, empiece con la [guía de privacidad de la Alianza para inmigrantes con Medi-Cal].',
-    guide: 'https://healthconsumer.org/wp/wp-content/uploads/2025/11/HCA-immigration-privacy-KYR_Spanish_2025.pdf',
+    body: 'La Alianza de Salud para el Consumidor (Health Consumer Alliance) ofrece ayuda legal gratuita a personas que buscan obtener o mantener su cobertura. Llame al 888-804-3536.',
   },
   {
     code: 'vi',
@@ -48,8 +48,7 @@ export const HELP_LANGUAGES: HelpLanguage[] = [
     name: 'Tiếng Việt',
     reviewed: true,
     heading: 'Bạn lo lắng về Medi-Cal của chính mình?',
-    body: 'Hiệp hội Người tiêu dùng Y tế (Health Consumer Alliance) cung cấp trợ giúp pháp lý miễn phí cho những người muốn xin hoặc giữ bảo hiểm y tế. Hãy gọi 888-804-3536. Nếu bạn lo lắng về tình trạng nhập cư, hãy bắt đầu với [hướng dẫn về quyền riêng tư của Hiệp hội dành cho người nhập cư có Medi-Cal].',
-    guide: 'https://healthconsumer.org/wp/wp-content/uploads/2025/11/HCA-immigration-privacy-KYR_Vietnamese_2025.pdf',
+    body: 'Hiệp hội Người tiêu dùng Y tế (Health Consumer Alliance) cung cấp trợ giúp pháp lý miễn phí cho những người muốn xin hoặc giữ bảo hiểm y tế. Hãy gọi 888-804-3536.',
   },
   {
     code: 'zh-Hant',
@@ -57,8 +56,7 @@ export const HELP_LANGUAGES: HelpLanguage[] = [
     name: '繁體中文',
     reviewed: true,
     heading: '擔心您自己的 Medi-Cal 嗎？',
-    body: '「健康消費者聯盟」（Health Consumer Alliance）為正在申請或希望保留 Medi-Cal 資格的民眾，提供免費的法律協助。請致電 888-804-3536。如果您擔心移民身分問題，請先參考[該聯盟為 Medi-Cal 移民編寫的隱私指南]。',
-    guide: 'https://healthconsumer.org/wp/wp-content/uploads/2025/11/HCA-immigration-privacy-KYR_Traditional-Chinese_2025.pdf',
+    body: '「健康消費者聯盟」（Health Consumer Alliance）為正在申請或希望保留 Medi-Cal 資格的民眾，提供免費的法律協助。請致電 888-804-3536。',
   },
   {
     code: 'zh-Hans',
@@ -66,8 +64,7 @@ export const HELP_LANGUAGES: HelpLanguage[] = [
     name: '简体中文',
     reviewed: true,
     heading: '担心您自己的 Medi-Cal 吗？',
-    body: '健康消费者联盟（Health Consumer Alliance）为正在申请或希望保留 Medi-Cal 资格的民众，提供免费的法律协助。请致电 888-804-3536。如果您担心移民身份问题，请先参考[该联盟为 Medi-Cal 移民编写的隐私指南]。',
-    guide: 'https://healthconsumer.org/wp/wp-content/uploads/2025/11/HCA-immigration-privacy-KYR_Simplified-Chinese_2025.pdf',
+    body: '健康消费者联盟（Health Consumer Alliance）为正在申请或希望保留 Medi-Cal 资格的民众，提供免费的法律协助。请致电 888-804-3536。',
   },
 ]
 
@@ -86,7 +83,7 @@ export function offeredHelpLanguages(
 
 export type HelpBodyPart = {kind: 'text' | 'phone' | 'guide'; text: string}
 
-/** Splits a body into plain words, the phone number and the bracketed guide link, in order. */
+/** Splits a body into plain words, the phone number and any bracketed guide link, in order. */
 export function helpBodyParts(body: string): HelpBodyPart[] {
   const parts: HelpBodyPart[] = []
   const pattern = new RegExp(`\\[([^\\]]+)\\]|${HELP_PHONE.text}`, 'g')
