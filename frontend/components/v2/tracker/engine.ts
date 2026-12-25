@@ -196,7 +196,7 @@ export function mountTracker(root: HTMLElement, options: TrackerOptions): () => 
   rng.max = String(TL.length - 1)
   const pos = (j: number) => `${(j / (TL.length - 1)) * 100}%`
   $('#ticks').innerHTML = EV.map(
-    (e, k) => `<button class="tick${e.f ? ' fut' : ''}" data-k="${k}" style="left:${pos(TL.indexOf(e.m))}" aria-label="${esc(e.d + ': ' + e.t)}">${k + 1}</button>`,
+    (e, k) => `<button class="tick${e.f ? ' fut' : ''}" data-k="${k}" style="left:${pos(TL.indexOf(e.m))}" aria-label="${esc(`${k + 1}. ${e.d}: ${e.t}`)}">${k + 1}</button>`,
   ).join('')
   $('#axis').innerHTML = TL.map((m, j) =>
     m.endsWith('-01') || m.endsWith('-07') ? `<span class="${m.endsWith('-07') ? 'o' : ''}" style="left:${pos(j)}">${mlab(m)}</span>` : '',

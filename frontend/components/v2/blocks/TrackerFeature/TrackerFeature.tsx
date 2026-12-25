@@ -140,7 +140,6 @@ function TrackerMap({caption}: {caption?: string}) {
     <Link
       href={TRACKER_PATH}
       className={styles.map}
-      aria-label="Open the Bay Area Medi-Cal Enrollment Tracker. Map: undocumented children on Medi-Cal in Santa Clara, San Mateo, San Francisco and Alameda counties, change since January 2025."
       onClick={() => trackTrackerFeatureClick('map')}
     >
       <div ref={frame} className={styles.frame} aria-hidden="true">
@@ -177,7 +176,12 @@ function TrackerMap({caption}: {caption?: string}) {
           </>
         )}
       </div>
+      {/* The link is named by its caption on screen, so voice control can find it, plus the rest for screen readers. */}
       {caption && <span className={styles.caption}>{caption}</span>}
+      <span className={styles.srOnly}>
+        {caption ? '. ' : 'Undocumented children on Medi-Cal, change since January 2025. '}
+        Map of Santa Clara, San Mateo, San Francisco and Alameda counties. Open the Bay Area Medi-Cal Enrollment Tracker.
+      </span>
     </Link>
   )
 }

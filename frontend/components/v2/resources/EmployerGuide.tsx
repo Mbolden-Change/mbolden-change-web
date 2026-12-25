@@ -454,7 +454,7 @@ export default function EmployerGuide(guide: EmployerGuideData) {
                     href={current.url}
                     target="_blank"
                     className={styles.button}
-                    ariaLabel={`Download the red card in ${current.name} (opens in a new tab)`}
+                    ariaLabel={`Download in ${current.name}: the red card (opens in a new tab)`}
                   >
                     Download in {current.name} <span aria-hidden="true">↓</span>
                   </SkewButton>
