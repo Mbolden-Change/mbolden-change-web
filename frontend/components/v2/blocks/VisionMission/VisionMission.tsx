@@ -10,7 +10,7 @@ import {useScrollReveal} from '../../motion/useScrollReveal'
 import {preloadJourney} from '../../journey/Journey'
 import {JourneyOverlay, useJourney} from '../../journey/JourneyOverlay'
 import {JOURNEY_PATH} from '../../journey/journeyPaths'
-import {useEffect, useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import styles from './VisionMission.module.scss'
 
 export type VisionMissionProps = VisionMissionType
@@ -54,6 +54,24 @@ export default function VisionMission({
     return () => observer.disconnect()
   }, [opensJourney])
 
+  // The picture pushes in once, when at least 40% of the card is on screen.
+  const [cardSeen, setCardSeen] = useState(false)
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setCardSeen(true)
+          observer.disconnect()
+        }
+      },
+      {threshold: 0.4},
+    )
+    observer.observe(card)
+    return () => observer.disconnect()
+  }, [])
+
   if (!vision && !mission) return null
 
   const showButton = isRenderableInternalOrExternalLink(actionLink) && actionLink?.title
@@ -88,7 +106,7 @@ export default function VisionMission({
             reference={getReferenceWithSlug(imageCard)}
             target={imageCard.target}
             url={imageCard.url}
-            className={styles.card}
+            className={classNames(styles.card, cardSeen && styles.seen)}
             onClick={
               opensJourney
                 ? (event) => {

@@ -121,12 +121,30 @@
     width: 100%;
   }
 
-  // A slow, continuous push-in, so the card reads as something to open.
+  // One slow push-in when the card comes on screen, then a little more when
+  // someone points to it, so it reads as something to open. It finishes in 4
+  // seconds: motion that runs past 5 needs a pause button (WCAG 2.2.2).
   .image {
-    animation: cardPush 16s ease-in-out infinite alternate;
+    transition: transform 4s ease-in-out;
+  }
 
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
+  &.seen .image {
+    transform: scale(1.05);
+  }
+
+  &:hover .image,
+  &:focus-visible .image {
+    transform: scale(1.08);
+    transition-duration: 1.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image,
+    &.seen .image,
+    &:hover .image,
+    &:focus-visible .image {
+      transform: none;
+      transition: none;
     }
   }
 
@@ -135,16 +153,6 @@
     outline-offset: 6px;
   }
 
-}
-
-@keyframes cardPush {
-  from {
-    transform: scale(1);
-  }
-
-  to {
-    transform: scale(1.08);
-  }
 }
 
 .cardLabel {
