@@ -60,4 +60,14 @@ export const CODE_PAGES: SearchEntry[] = [
     group: 'About',
     location: 'About',
   },
+  {
+    id: 'code:/accessibility',
+    url: '/accessibility',
+    title: 'Accessibility',
+    summary:
+      'We want everyone to be able to use our websites. What you can expect, and how to reach us if something isn’t working for you.',
+    group: 'About',
+    location: 'About',
+    keywords: ['ADA', 'WCAG', 'screen reader', 'disability'],
+  },
 ]

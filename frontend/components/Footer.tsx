@@ -6,6 +6,7 @@ import styles from './Footer.module.scss';
 import Grid from './Grid';
 import GridItem from './GridItem';
 import Headline from './atoms/Headline';
+import Link from 'next/link';
 import { LinkAtom } from './atoms/Link';
 import { ReferenceType } from './atoms/Link';
 import SanityNextImage from './SanityNextImage';
@@ -222,6 +223,10 @@ const Footer = ({ footerData }: FooterProps) => {
                     title={link.title}
                   />
                 ))}
+                {/* One page for all three mBOLDen sites (app/accessibility). */}
+                <Link href="/accessibility" className={styles.legalLink}>
+                  Accessibility
+                </Link>
                 {/* Reopens the Google Analytics consent bar, for any visitor. */}
                 <button
                   type="button"
