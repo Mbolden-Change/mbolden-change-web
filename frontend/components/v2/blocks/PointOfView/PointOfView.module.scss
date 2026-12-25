@@ -92,7 +92,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 4px;
   }
 }

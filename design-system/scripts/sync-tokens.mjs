@@ -199,7 +199,12 @@ const footer = `
   --accent-warn: var(--brand-warm-yellow);
 
   --border: var(--brand-light-gray);
-  --focus-ring: var(--brand-aqua-teal);
+  /* Keyboard focus ring (frontend/app/globals.css): black on light sections,
+     yellow on black and other dark sections. Draw \`outline: var(--focus-ring)\`. */
+  --focus-ring-on-light: 3px solid var(--brand-black);
+  --focus-ring-on-dark: 3px solid var(--brand-warm-yellow);
+  --focus-ring: var(--focus-ring-on-light);
+  --focus-ring-offset: 3px;
 
   /* Type families */
   --font-headline: 'Archivo Narrow', Arial, Helvetica, sans-serif;

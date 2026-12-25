@@ -341,7 +341,7 @@ $gutter-right: max(24px, calc(env(safe-area-inset-right, 0px) + 16px));
     &:hover,
     &:focus-visible {
       background: $ink;
-      outline: 2px solid var(--brand-warm-yellow);
+      outline: var(--focus-ring-on-dark);
       outline-offset: 2px;
     }
   }
@@ -416,7 +416,7 @@ $gutter-right: max(24px, calc(env(safe-area-inset-right, 0px) + 16px));
   }
 
   button:focus-visible i {
-    outline: 2px solid var(--brand-warm-yellow);
+    outline: var(--focus-ring-on-dark);
     outline-offset: 3px;
   }
 

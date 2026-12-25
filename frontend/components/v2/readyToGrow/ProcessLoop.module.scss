@@ -250,47 +250,10 @@ $pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.875rem;
-  border: 2px solid var(--brand-black);
-  border-radius: 0;
-  background: transparent;
-  color: var(--brand-black);
-  font-family: var(--font-headline);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--brand-black);
-    color: var(--brand-white);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
-    outline-offset: 3px;
-  }
-}
-
-.pauseIcon {
-  width: 0.625rem;
-  height: 0.75rem;
-  border-right: 0.2rem solid currentColor;
-  border-left: 0.2rem solid currentColor;
-}
-
-.playIcon {
-  width: 0;
-  height: 0;
-  border-top: 0.375rem solid transparent;
-  border-bottom: 0.375rem solid transparent;
-  border-left: 0.625rem solid currentColor;
+// Room under the caption for the site's pause button (motion/PauseButton),
+// which sits in the figure's bottom-right corner while the drawing moves.
+.withPause {
+  padding-bottom: calc(44px + 0.75rem);
 }
 
 // The stages as text: for screen readers and search while the drawing moves,
@@ -325,7 +288,7 @@ $pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 4px;
   }
 }

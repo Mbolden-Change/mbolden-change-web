@@ -33,7 +33,14 @@ export default function MuxVideo({playbackId, title, poster, tracking}: MuxVideo
       disableCookies
       {...tracked}
       accentColor="var(--brand-warm-yellow)"
-      style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        // The player's controls sit on a dark bar: the site's yellow focus ring, in place of the player's blue one.
+        '--media-focus-box-shadow': 'inset 0 0 0 3px var(--brand-warm-yellow)',
+      }}
     />
   )
 }

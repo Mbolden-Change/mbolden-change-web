@@ -15,6 +15,22 @@
   --brand-skew: -10.25deg;
   --brand-tilt: -6.5deg;
   --clip-parallelogram: polygon(0% 10%, 100% 0%, 100% 90%, 0% 100%);
+
+  /* Keyboard focus ring. One pair: black on light sections, yellow on black,
+     fuchsia and other dark sections. Teal sections use the black one: yellow
+     on teal is only 2.6:1. Everything draws `outline: var(--focus-ring)`.
+     A dark section sets `--focus-ring: var(--focus-ring-on-dark)` on itself
+     and a light card inside it sets `--focus-ring: var(--focus-ring-on-light)`. */
+  --focus-ring-on-light: 3px solid var(--brand-black);
+  --focus-ring-on-dark: 3px solid var(--brand-warm-yellow);
+  --focus-ring: var(--focus-ring-on-light);
+  --focus-ring-offset: 3px;
+}
+
+/* The ring for every link, button and field that doesn't draw its own. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 html,
@@ -172,7 +188,7 @@ a[x-apple-data-detectors] {
 
 .skip-link:focus {
   transform: none;
-  outline: 3px solid var(--brand-aqua-teal);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

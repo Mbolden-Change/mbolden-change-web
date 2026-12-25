@@ -9,7 +9,7 @@ $muted: var(--ds-color-text-muted);
 
 @mixin focus-ring {
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -201,7 +201,7 @@ $muted: var(--ds-color-text-muted);
   background: var(--brand-white);
 
   &:focus-within {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -370,7 +370,7 @@ $muted: var(--ds-color-text-muted);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: -3px;
   }
 }

@@ -8,6 +8,7 @@ import type {ResourceLibrary as ResourceLibraryType} from '@/sanity/types'
 import {youTubeEmbedUrl} from '../blocks/TextMedia/pilotImage'
 import {useScrollReveal} from '../motion/useScrollReveal'
 import YouTubeVideo from '../video/YouTubeVideo'
+import VideoTranscript from '../video/VideoTranscript'
 import {videoLabel} from '@/lib/videoTracking'
 import {FILTERS, KIND_LABEL, KIND_LANE, linkArrow, youTubeIdFrom} from './lanes'
 import styles from './resources.module.scss'
@@ -189,6 +190,7 @@ export default function ResourceLibrary({eyebrow, heading, items}: ResourceLibra
               />
             </div>
             <p className={styles.dialogTitle}>{video.title}</p>
+            <VideoTranscript youTubeId={video.id} onDark scrolls className={styles.dialogTranscript} />
           </div>
         )}
       </dialog>

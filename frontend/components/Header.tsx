@@ -27,13 +27,6 @@ const SearchPanel = dynamic(loadSearchPanel, { ssr: false });
 const SEARCH_PAGE = '/search';
 const SEARCH_PAGE_INPUT_ID = 'site-search-input';
 
-const isTyping = (target: EventTarget | null) => {
-  const element = target as HTMLElement | null;
-  return Boolean(
-    element?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"]'),
-  );
-};
-
 /** The phone header's Donate button always goes to the Donate page, in the same tab. */
 const DONATE_PAGE: ReferenceType = { _type: 'page', slug: { current: 'donate' } };
 
@@ -92,17 +85,17 @@ export default function Header({ headerData }: HeaderProps) {
     button?.focus();
   }, []);
 
-  // "/" opens search, unless someone is typing or another pop-up is open.
+  // Escape closes the open phone menu and puts focus back on the menu button.
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isTyping(event.target) || document.querySelector('dialog[open]')) return;
-      event.preventDefault();
-      openSearch();
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [openSearch]);
+  }, [open]);
 
   const selectNavLink = (href: string | null) => {
     if (!href) return;

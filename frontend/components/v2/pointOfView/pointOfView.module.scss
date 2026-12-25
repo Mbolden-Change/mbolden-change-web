@@ -97,7 +97,7 @@ $column: 42.5rem; // 680px reading width
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 4px;
   }
 }
@@ -237,7 +237,7 @@ $column: 42.5rem; // 680px reading width
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 4px;
   }
 }
@@ -368,7 +368,7 @@ $column: 42.5rem; // 680px reading width
     }
 
     &:focus-visible {
-      outline: 3px solid var(--brand-black);
+      outline: var(--focus-ring-on-light);
       outline-offset: 2px;
     }
   }
@@ -581,7 +581,7 @@ $column: 42.5rem; // 680px reading width
     }
 
     &:focus-visible {
-      outline: 3px solid var(--brand-black);
+      outline: var(--focus-ring-on-light);
       outline-offset: 4px;
     }
   }

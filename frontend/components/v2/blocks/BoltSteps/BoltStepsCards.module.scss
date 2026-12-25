@@ -233,52 +233,17 @@
   }
 }
 
-// Pause button, as on the Community-Centered Design Process loop.
+// The site's pause button (motion/PauseButton) sits under the cards, on the right.
 .paused .fig * {
   animation-play-state: paused !important;
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  align-self: flex-start;
-  padding: 0.5rem 0.875rem;
-  border: 2px solid var(--brand-black);
-  border-radius: 0;
-  background: transparent;
-  color: var(--brand-black);
-  font-family: var(--font-headline);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--brand-black);
-    color: var(--brand-white);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
-    outline-offset: 3px;
-  }
+.stage {
+  position: relative;
 }
 
-.pauseIcon {
-  width: 0.625rem;
-  height: 0.75rem;
-  border-right: 0.2rem solid currentColor;
-  border-left: 0.2rem solid currentColor;
-}
-
-.playIcon {
-  width: 0;
-  height: 0;
-  border-top: 0.375rem solid transparent;
-  border-bottom: 0.375rem solid transparent;
-  border-left: 0.625rem solid currentColor;
+.withPause {
+  padding-bottom: calc(44px + 1rem);
 }
 
 @keyframes leanL {

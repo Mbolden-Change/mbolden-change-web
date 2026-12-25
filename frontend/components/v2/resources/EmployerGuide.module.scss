@@ -125,7 +125,7 @@ $header: 84px;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 3px;
   }
 }
@@ -305,7 +305,7 @@ $header: 84px;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: -3px;
   }
 
@@ -463,7 +463,7 @@ $header: 84px;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -474,6 +474,8 @@ $header: 84px;
 
 // Warrant checker, on black
 .warrant {
+  // Dark background: the yellow focus ring.
+  --focus-ring: var(--focus-ring-on-dark);
   background: var(--brand-black);
   color: var(--brand-white);
 }
@@ -528,7 +530,7 @@ $header: 84px;
     cursor: pointer;
 
     &:focus-visible {
-      outline: 3px solid var(--brand-warm-yellow);
+      outline: var(--focus-ring-on-dark);
       outline-offset: 2px;
     }
   }
@@ -752,7 +754,7 @@ $header: 84px;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

@@ -67,4 +67,21 @@ describe('Header on phones', () => {
     expect(field).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
   });
+
+  it('closes the open menu with Escape and puts focus back on the menu button', async () => {
+    const { user, menu } = setup();
+    const menuButton = screen.getByRole('button', { name: 'Toggle menu' });
+    await user.click(menuButton);
+    within(menu).getByRole('link', { name: 'Who We Are' }).focus();
+
+    await user.keyboard('{Escape}');
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton).toHaveFocus();
+  });
+
+  it('does not open search when "/" is pressed', async () => {
+    const { user } = setup();
+    await user.keyboard('/');
+    expect(screen.queryByRole('dialog', { name: 'Search' })).not.toBeInTheDocument();
+  });
 });

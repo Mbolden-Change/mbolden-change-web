@@ -113,7 +113,7 @@ $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -299,13 +299,18 @@ $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   background: var(--brand-black);
 }
 
+// "Read the video transcript", under the video.
+.transcript {
+  margin-top: 1rem;
+}
+
 .videoFrame {
   position: relative;
   aspect-ratio: 16 / 9;
   background: var(--brand-black);
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 4px;
   }
 
@@ -495,7 +500,7 @@ $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   background: var(--brand-white);
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

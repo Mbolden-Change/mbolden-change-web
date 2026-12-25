@@ -84,7 +84,7 @@ a.card:hover {
 }
 
 a.card:focus-visible {
-  outline: 3px solid var(--brand-black);
+  outline: var(--focus-ring-on-light);
   outline-offset: 3px;
 }
 

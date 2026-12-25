@@ -31,6 +31,7 @@ function setOnScreen(onScreen: boolean) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear()
   observers = []
   jest.useFakeTimers()
   window.matchMedia = jest.fn().mockReturnValue({matches: false}) as unknown as typeof window.matchMedia
@@ -135,28 +136,37 @@ test('pause holds the current word until play, then resumes with the time left',
   render(<WordReel {...block} />)
   setOnScreen(true)
   act(() => jest.advanceTimersByTime(1000))
-  fireEvent.click(screen.getByRole('button', {name: 'Pause the words'}))
+  fireEvent.click(screen.getByRole('button', {name: 'Pause the animation'}))
   act(() => jest.advanceTimersByTime(30000))
   expect(pressed()).toBe('Audacious')
-  fireEvent.click(screen.getByRole('button', {name: 'Play the words'}))
+  fireEvent.click(screen.getByRole('button', {name: 'Play the animation'}))
   act(() => jest.advanceTimersByTime(1400))
   expect(pressed()).toBe('Audacious')
   act(() => jest.advanceTimersByTime(200))
   expect(pressed()).toBe('Honest')
 })
 
-test('a tab click while paused ends the pause after its 8s hold', () => {
+test('a tab click while paused shows its word and stays paused', () => {
   render(<WordReel {...block} />)
   setOnScreen(true)
-  fireEvent.click(screen.getByRole('button', {name: 'Pause the words'}))
+  fireEvent.click(screen.getByRole('button', {name: 'Pause the animation'}))
   fireEvent.click(screen.getByRole('button', {name: 'Honest'}))
-  expect(screen.getByRole('button', {name: 'Pause the words'})).toBeInTheDocument()
-  act(() => jest.advanceTimersByTime(8100))
-  expect(pressed()).toBe('BOLD')
+  expect(screen.getByRole('button', {name: 'Play the animation'})).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(30000))
+  expect(pressed()).toBe('Honest')
+})
+
+test('starts paused when the visitor paused an animation on another page', () => {
+  window.localStorage.setItem('animations-paused', '1')
+  render(<WordReel {...block} />)
+  setOnScreen(true)
+  act(() => jest.advanceTimersByTime(30000))
+  expect(pressed()).toBe('Audacious')
+  expect(screen.getByRole('button', {name: 'Play the animation'})).toBeInTheDocument()
 })
 
 test('no pause button with reduced motion', () => {
   window.matchMedia = jest.fn().mockReturnValue({matches: true}) as unknown as typeof window.matchMedia
   render(<WordReel {...block} />)
-  expect(screen.queryByRole('button', {name: /the words/})).toBeNull()
+  expect(screen.queryByRole('button', {name: /the animation/})).toBeNull()
 })

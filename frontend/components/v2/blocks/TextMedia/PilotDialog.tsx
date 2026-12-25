@@ -13,6 +13,7 @@ import {getLogoImage, getPilotImage} from './pilotImage'
 import {getVideoSource} from './videoSource'
 import FunderLogo, {getFunder} from './FunderLogo'
 import PilotVideo from './PilotVideo'
+import VideoTranscript from '../../video/VideoTranscript'
 import {useHashDialog} from './useHashDialog'
 import styles from './PilotDialog.module.scss'
 
@@ -187,6 +188,11 @@ export default function PilotDialog({
                 ),
               }}
               onPlay={() => setPlaying(true)}
+            />
+            <VideoTranscript
+              playbackId={video.kind === 'mux' ? video.playbackId : undefined}
+              youTubeId={video.kind === 'youtube' ? video.videoId : undefined}
+              className={styles.transcript}
             />
           </div>
         )}

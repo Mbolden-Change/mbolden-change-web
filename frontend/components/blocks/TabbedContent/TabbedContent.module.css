@@ -78,7 +78,7 @@
 
 /* Keyboard focus */
 .tabButton:focus-visible {
-  outline: 3px solid var(--brand-aqua-teal);
+  outline: var(--focus-ring);
   outline-offset: 1px;
   z-index: 1;
 }

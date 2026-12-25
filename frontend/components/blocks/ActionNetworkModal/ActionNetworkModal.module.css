@@ -22,6 +22,8 @@
     border: 2px solid var(--brand-fuchsia);
     border-radius: 1%;
     background-color: var(--brand-creamy-beige);
+    /* Opened from the black footer, which sets the yellow focus ring. This cream box needs the black one. */
+    --focus-ring: var(--focus-ring-on-light);
     padding: 2rem;
     width: 85%;
     max-width: 600px;
