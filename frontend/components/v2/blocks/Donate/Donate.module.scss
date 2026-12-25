@@ -106,9 +106,9 @@ $phone: 767px;
   }
 
   // The seals' own focus ring is yellow, for the black footer; on cream it
-  // needs the teal ring to be seen.
+  // needs the black ring to be seen.
   .badge:focus-visible {
-    outline-color: var(--brand-aqua-teal);
+    outline: var(--focus-ring-on-light);
   }
 }
 
@@ -142,7 +142,7 @@ $phone: 767px;
     text-underline-offset: 3px;
 
     &:focus-visible {
-      outline: 2px solid var(--brand-aqua-teal);
+      outline: var(--focus-ring);
       outline-offset: 3px;
     }
   }
@@ -253,6 +253,8 @@ $phone: 767px;
 }
 
 .holidayButton {
+  // Sits on the dark video: the yellow focus ring.
+  --focus-ring: var(--focus-ring-on-dark);
   position: absolute;
   bottom: 0.75rem;
   z-index: 1;
@@ -279,7 +281,7 @@ $phone: 767px;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -703,7 +705,7 @@ $form-height: 880px;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

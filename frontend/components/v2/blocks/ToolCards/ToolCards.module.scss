@@ -195,7 +195,7 @@ $ease-brand: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 }
 
 .cta:focus-visible::after {
-  outline: 3px solid var(--brand-warm-yellow);
+  outline: var(--focus-ring-on-dark);
   outline-offset: 2px;
 }
 

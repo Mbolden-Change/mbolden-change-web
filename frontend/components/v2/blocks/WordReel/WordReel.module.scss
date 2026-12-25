@@ -181,7 +181,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 3px;
   }
 
@@ -205,36 +205,11 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
-// Small, quiet pause/play control at the end of the tab row.
-.pause {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  margin-left: auto;
-  padding: 0 0 6px;
-  background: none;
-  border: 0;
-  font-family: var(--font-headline);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6b6156;
-  cursor: pointer;
-
-  svg {
-    fill: currentColor;
-  }
-
-  &:hover {
-    color: var(--brand-black);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--brand-black);
-    outline-offset: 3px;
-  }
+// The site's pause button (motion/PauseButton) sits at the end of the tab
+// row, in its bottom-right corner; the tabs leave room for it.
+.withPause {
+  position: relative;
+  padding-right: calc(44px + 1rem);
 }
 
 @keyframes fill {
@@ -295,9 +270,9 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
       width: 100%;
     }
 
-    // Nothing moves with reduced motion, so there's nothing to pause.
-    .pause {
-      display: none;
+    // Nothing moves with reduced motion: the pause button hides itself.
+    .withPause {
+      padding-right: 0;
     }
   }
 }

@@ -118,7 +118,7 @@ const Footer = ({ footerData }: FooterProps) => {
                 <Headline
                   text={category.title || ''}
                   className={styles['category-title']}
-                  tag="h3"
+                  tag="h2"
                 />
                 {category.links?.map((link: any) => {
                   // New-tab links get ↗, except the Donate call to action.
@@ -156,7 +156,7 @@ const Footer = ({ footerData }: FooterProps) => {
           {footerData.socialLinks && footerData.socialLinks.length > 0 && (
             <GridItem desktopSpan={3} mobileSpan={6}>
               <div className={styles.column}>
-                <h3 className={styles['category-title']}>Connect with us</h3>
+                <h2 className={styles['category-title']}>Connect with us</h2>
                 <div className={styles['footer-social-container']}>
                   {footerData.socialLinks.map((social) => (
                     <div

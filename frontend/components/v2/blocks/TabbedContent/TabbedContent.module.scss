@@ -68,7 +68,7 @@ $header-offset: 90px;
   transition: color 300ms $ease-brand;
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -144,7 +144,7 @@ $header-offset: 90px;
   transition: color 300ms $ease-brand;
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

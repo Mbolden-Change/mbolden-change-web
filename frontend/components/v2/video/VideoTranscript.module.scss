@@ -14,17 +14,31 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 3px;
   }
 }
 
+// The black ring stays on teal: yellow on teal is only 2.6:1.
 .onTeal .summary {
+  color: var(--brand-white);
+}
+
+.onDark .summary {
   color: var(--brand-white);
 
   &:focus-visible {
-    outline-color: var(--brand-white);
+    outline: var(--focus-ring-on-dark);
   }
+}
+
+.onDark .panel {
+  background: var(--brand-creamy-beige);
+}
+
+.scrolls {
+  max-height: min(40vh, 22rem);
+  overflow-y: auto;
 }
 
 .panel {

@@ -1,6 +1,8 @@
 @use '../styles/tokens' as ds;
 
 .footer {
+  // Everything in the black footer draws the yellow focus ring.
+  --focus-ring: var(--focus-ring-on-dark);
   background-color: var(--brand-black);
   color: var(--brand-white);
   padding: 64px 48px 40px;
@@ -193,7 +195,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

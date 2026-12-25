@@ -5,6 +5,8 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import type {AdvancementContact} from '@/lib/getProgramCaseStudy'
 import type {ProcessLoop as ProcessLoopType} from '@/sanity/types'
 import {mailtoHref} from './lanes'
+import PauseButton from '../motion/PauseButton'
+import {useAnimationsPaused} from '../motion/useAnimationsPaused'
 import {
   buildLoop,
   CHIP_HEIGHT,
@@ -47,7 +49,7 @@ const sameScene = (a: Scene, b: Scene) =>
 type LoopFigureProps = {layout: LoopLayout; stages: ProcessLoopStage[]; className: string}
 
 /**
- * One drawing of the loop with its caption and Pause button. The page renders
+ * One drawing of the loop with its caption and the site's pause button. The page renders
  * the finished drawing: the whole line, the bolt filled and every chip. Once
  * hydrated, and unless the visitor prefers reduced motion, the trail travels
  * the loop while the drawing is on screen.
@@ -62,7 +64,7 @@ function LoopFigure({layout, stages, className}: LoopFigureProps) {
   const sceneRef = useRef<Scene>(FINISHED)
 
   const [live, setLive] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const [paused] = useAnimationsPaused()
   const [scene, setScene] = useState<Scene>(FINISHED)
   const [widths, setWidths] = useState<number[]>(() => stages.map((stage) => estimateChipWidth(stage.label)))
 
@@ -192,7 +194,7 @@ function LoopFigure({layout, stages, className}: LoopFigureProps) {
   const summary = `Our community-centered design process, a loop in six stages: ${stages.map((stage) => stage.label).join(', then ')}. The line traces a lightning bolt, then returns to the start.`
 
   return (
-    <div ref={rootRef} className={classNames(styles.figure, className, live && styles.live)}>
+    <div ref={rootRef} className={classNames(styles.figure, className, live && styles.live, live && styles.withPause)}>
       <svg
         className={styles.drawing}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
@@ -260,17 +262,7 @@ function LoopFigure({layout, stages, className}: LoopFigureProps) {
           </>
         )}
       </p>
-      {live && (
-        <button
-          type="button"
-          className={styles.toggle}
-          onClick={() => setPaused((value) => !value)}
-          aria-label={paused ? 'Play the animation' : 'Pause the animation'}
-        >
-          <span className={paused ? styles.playIcon : styles.pauseIcon} aria-hidden="true" />
-          {paused ? 'Play' : 'Pause'}
-        </button>
-      )}
+      {live && <PauseButton />}
     </div>
   )
 }

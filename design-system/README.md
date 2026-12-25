@@ -89,7 +89,7 @@ The mBOLDen Change visual system is built on one idea: **a bold, tilted rectangl
 ### Color
 - **Black (`#000000`)** is the dominant brand color. Primary buttons, footer, logo, body text all land on pure black. This is a high-contrast, confident system.
 - **Warm yellow `#fad826`** is the energy accent — donate-button hover, underline flourishes, highlight states. Used sparingly but boldly.
-- **Aqua teal `#0091ad`** is the link/interactive color — hover underlines, active nav states, focus rings, secondary buttons.
+- **Aqua teal `#0091ad`** is the link/interactive color — hover underlines, active nav states, secondary buttons.
 - **Fuchsia `#b22f93`** is the quote/testimonial color — blockquotes, pull-quotes, tertiary buttons, hover-secondary. Voice of the community.
 - **Creamy beige `#f8efe0`** is the warmth layer — body background sits at 20% opacity of this color, giving the page a slightly-off-white warm paper feel (not pure white).
 - **Light gray `#e2e2e2`** is the only neutral divider / border.
@@ -139,7 +139,7 @@ The mBOLDen Change visual system is built on one idea: **a bold, tilted rectangl
 - 1px `#e2e2e2` on cards and tab navigation.
 - 2px black on outline buttons.
 - **Left-border blockquote** uses 2px aqua-teal (`--brand-aqua-teal`).
-- Focus ring: 3px `--brand-aqua-teal` outline with 1px offset.
+- Focus ring: `outline: var(--focus-ring)`. 3px black on light sections (`--focus-ring-on-light`), 3px warm yellow on black and other dark sections (`--focus-ring-on-dark`). A dark section sets `--focus-ring: var(--focus-ring-on-dark)` on itself. Teal sections keep the black ring (yellow on teal is only 2.6:1).
 
 ### Shadows
 - `shadow-card: 0 2px 6px rgba(0,0,0,0.04)` — cards

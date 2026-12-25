@@ -48,6 +48,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 // Where We Stand
 .stand {
+  // Dark background: the yellow focus ring.
+  --focus-ring: var(--focus-ring-on-dark);
   padding: 6rem 0;
   background: var(--brand-black);
   color: var(--brand-white);
@@ -89,7 +91,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--lane);
+    outline: var(--focus-ring);
     outline-offset: 4px;
   }
 
@@ -193,7 +195,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -256,7 +258,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     &:focus-visible {
-      outline: 3px solid var(--brand-aqua-teal);
+      outline: var(--focus-ring);
       outline-offset: 2px;
     }
   }
@@ -331,7 +333,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: -3px;
   }
 

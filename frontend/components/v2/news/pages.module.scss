@@ -199,7 +199,7 @@ $rule: #e3d8c6;
     }
 
     &:focus-visible {
-      outline: 3px solid var(--brand-aqua-teal);
+      outline: var(--focus-ring);
       outline-offset: 2px;
     }
   }
@@ -390,6 +390,8 @@ $rule: #e3d8c6;
 }
 
 .pull {
+  // Dark background: the yellow focus ring.
+  --focus-ring: var(--focus-ring-on-dark);
   margin: 34px 0;
   padding: 26px 30px;
   background: var(--brand-black);
@@ -437,12 +439,14 @@ $rule: #e3d8c6;
       color 0.2s;
 
     &:focus-visible {
-      outline: 3px solid var(--brand-aqua-teal);
+      outline: var(--focus-ring);
       outline-offset: -3px;
     }
   }
 
   .tnOn {
+    // The ring is drawn inside the button, which is black when chosen.
+    --focus-ring: var(--focus-ring-on-dark);
     background: var(--brand-black);
     color: var(--brand-white);
   }
@@ -676,6 +680,8 @@ $rule: #e3d8c6;
 
 // Closing block (black)
 .close {
+  // Dark background: the yellow focus ring.
+  --focus-ring: var(--focus-ring-on-dark);
   position: relative;
   padding: 6rem 0;
   background: var(--brand-black);
@@ -783,7 +789,7 @@ $rule: #e3d8c6;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-warm-yellow);
+    outline: var(--focus-ring-on-dark);
     outline-offset: 3px;
   }
 }
@@ -1043,7 +1049,7 @@ $rule: #e3d8c6;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-black);
+    outline: var(--focus-ring-on-light);
     outline-offset: 4px;
   }
 

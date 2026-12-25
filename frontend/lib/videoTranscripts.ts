@@ -1,12 +1,14 @@
 /**
- * Text versions of videos that tell their story through words and pictures on
- * screen, with music only. Keyed by Mux playback ID, so the text follows the
- * video wherever it's placed. A new cut of a video gets a new playback ID and
- * needs its own entry.
+ * Text versions of the site's videos: those that tell their story through
+ * words and pictures on screen with music only, and those where people speak.
+ * Keyed by Mux playback ID or YouTube video ID, so the text follows the video
+ * wherever it's placed. A new cut of a video gets a new ID and needs its own
+ * entry. Only transcripts Minh has approved go in here.
  *
- * `text` is copied word for word from the video. `scene` describes the picture.
+ * `text` is copied word for word from the video. `scene` describes the
+ * picture. `speaker` names who says the text.
  */
-export type TranscriptPart = {scene?: string; text?: string[]}
+export type TranscriptPart = {scene?: string; speaker?: string; text?: string[]}
 
 export type VideoTranscriptText = {
   /** The link that opens it. It names the video, as a page can have more than one. */
@@ -14,6 +16,7 @@ export type VideoTranscriptText = {
   parts: TranscriptPart[]
 }
 
+/** Mux playback IDs and YouTube video IDs never look alike, so they share one list. */
 export const VIDEO_TRANSCRIPTS: Record<string, VideoTranscriptText> = {
   // 2026 Year in Review
   '62XAoDvVRZcQFSjrW00khpSZC19vC9nxYcVCB3mtNi3E': {
@@ -141,4 +144,10 @@ export const VIDEO_TRANSCRIPTS: Record<string, VideoTranscriptText> = {
       },
     ],
   },
+}
+
+/** The transcript for a video, by its Mux playback ID or its YouTube video ID. */
+export function getVideoTranscript(id?: string | null): VideoTranscriptText | null {
+  const key = id?.trim()
+  return key && Object.prototype.hasOwnProperty.call(VIDEO_TRANSCRIPTS, key) ? VIDEO_TRANSCRIPTS[key] : null
 }

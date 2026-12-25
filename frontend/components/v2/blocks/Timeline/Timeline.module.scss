@@ -191,7 +191,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--brand-aqua-teal);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

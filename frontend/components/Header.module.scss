@@ -111,16 +111,22 @@ $ease-brand: cubic-bezier(0.45, 0.05, 0.55, 0.95);
   z-index: 1001;
 }
 
+// The three lines stay 24px. The padding makes the tap area 44px, and the
+// negative margin keeps the row laid out as if the button were still 24px.
 .hamburger {
   --size: 24px;
+  --tap: 44px;
+  --pad: calc((var(--tap) - var(--size)) / 2);
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  width: var(--size);
-  height: var(--size);
+  box-sizing: border-box;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(var(--pad) * -1);
   background: none;
   border: 0;
-  padding: 0;
+  padding: var(--pad);
   cursor: pointer;
   z-index: 1001;
 }
@@ -206,7 +212,7 @@ $ease-brand: cubic-bezier(0.45, 0.05, 0.55, 0.95);
     cursor: text;
 
     &:focus-visible {
-      outline: 3px solid var(--brand-aqua-teal);
+      outline: var(--focus-ring);
       outline-offset: 2px;
     }
   }

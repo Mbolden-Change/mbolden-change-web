@@ -1,0 +1,60 @@
+// Needs only the brand color tokens and the focus ring tokens from globals.css.
+.button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--brand-black);
+  border-radius: 0;
+  background: var(--brand-white);
+  color: var(--brand-black);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: var(--brand-black);
+    color: var(--brand-white);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.onDark {
+  border-color: var(--brand-white);
+  background: var(--brand-black);
+  color: var(--brand-white);
+
+  &:hover {
+    background: var(--brand-white);
+    color: var(--brand-black);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-on-dark);
+  }
+}
+
+.icon {
+  display: block;
+  fill: currentColor;
+}
+
+// Nothing loops with reduced motion, so there is nothing to pause.
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    display: none;
+    transition: none;
+  }
+}
