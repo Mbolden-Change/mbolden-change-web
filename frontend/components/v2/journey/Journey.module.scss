@@ -261,7 +261,8 @@ $gutter-right: max(24px, calc(env(safe-area-inset-right, 0px) + 16px));
     width: 2px;
     height: 36px;
     background: linear-gradient(var(--brand-creamy-beige), transparent);
-    animation: drip 2.4s ease-in-out infinite;
+    // Twice, then the line stays: under the 5 seconds after which moving things need a pause button.
+    animation: drip 2.4s ease-in-out 2;
   }
 
   @media (prefers-reduced-motion: reduce) {
