@@ -38,7 +38,8 @@ $breakpoint: 900px;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-areas:
       'video head'
-      'video rest';
+      'video rest'
+      'transcript transcript';
     column-gap: 3.5rem;
     row-gap: 1.25rem;
   }
@@ -73,6 +74,13 @@ $breakpoint: 900px;
   @media (min-width: $breakpoint) {
     grid-area: rest;
     align-self: start;
+  }
+}
+
+// Its own row, so opening it doesn't move the headline and button.
+.transcript {
+  @media (min-width: $breakpoint) {
+    grid-area: transcript;
   }
 }
 

@@ -1,0 +1,55 @@
+.transcript {
+  text-align: left;
+}
+
+.summary {
+  width: fit-content;
+  font-family: var(--font-headline);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--brand-black);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--brand-black);
+    outline-offset: 3px;
+  }
+}
+
+.onTeal .summary {
+  color: var(--brand-white);
+
+  &:focus-visible {
+    outline-color: var(--brand-white);
+  }
+}
+
+.panel {
+  margin-top: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--brand-white);
+  color: var(--brand-black);
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 50rem;
+  box-sizing: border-box;
+
+  p {
+    margin: 0;
+  }
+}
+
+.onTeal .panel {
+  background: var(--brand-creamy-beige);
+}
+
+.part + .part {
+  margin-top: 1rem;
+}
+
+.scene {
+  font-style: italic;
+}

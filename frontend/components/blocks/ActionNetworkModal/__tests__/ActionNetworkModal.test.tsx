@@ -69,6 +69,24 @@ describe('ActionNetworkModal', () => {
         expect(mockOnClose).toHaveBeenCalledTimes(1);
     });
 
+    it('is a named dialog that takes focus, keeps Tab inside and gives focus back', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<><button>Opener</button><ActionNetworkModal {...defaultProps} isOpen={false} /></>);
+        const opener = screen.getByText('Opener');
+        opener.focus();
+        rerender(<><button>Opener</button><ActionNetworkModal {...defaultProps} /></>);
+        const dialog = screen.getByRole('dialog', { name: 'Test Modal Title' });
+        expect(dialog).toHaveFocus();
+        await user.tab({ shift: true });
+        expect(screen.getByText('Submit')).toHaveFocus();
+        await user.tab();
+        expect(screen.getByLabelText('Close Modal')).toHaveFocus();
+        await user.keyboard('{Escape}');
+        expect(mockOnClose).toHaveBeenCalledTimes(1);
+        rerender(<><button>Opener</button><ActionNetworkModal {...defaultProps} isOpen={false} /></>);
+        expect(opener).toHaveFocus();
+    });
+
     it('should update form fields when user types', async () => {
         const user = userEvent.setup();
         render(<ActionNetworkModal {...defaultProps}/>);

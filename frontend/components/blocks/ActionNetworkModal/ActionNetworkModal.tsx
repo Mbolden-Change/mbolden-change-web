@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ButtonComponent from '../../atoms/ButtonComponent';
 import Headline from '../../atoms/Headline'
 import { IoMdClose } from 'react-icons/io';
@@ -46,9 +46,58 @@ const ActionNetworkModal = ({
     }
   });
 
+const dialogRef = useRef<HTMLDivElement>(null);
+const onCloseRef = useRef(onClose);
+onCloseRef.current = onClose;
+
+// Opening moves focus into the pop-up, so screen readers announce it. Escape
+// closes it, Tab stays inside it, and closing returns focus to what opened it.
+useEffect(() => {
+  if (!isOpen) return;
+  const opener = document.activeElement as HTMLElement | null;
+  dialogRef.current?.focus();
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onCloseRef.current();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = dialog.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([disabled])'
+    );
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    const outside = !dialog.contains(active);
+    if (event.shiftKey && (active === first || active === dialog || outside)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || outside)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  document.addEventListener('keydown', onKeyDown);
+  return () => {
+    document.removeEventListener('keydown', onKeyDown);
+    opener?.focus?.();
+  };
+}, [isOpen]);
+
 const [isSubmitting, setIsSubmitting] = useState(false);
 const [submitStatus, setSubmitStatus] = useState<'neutral' | 'success' | 'error'>('neutral');
 
+
+// The form is replaced by the result message, so focus moves to the message.
+const resultRef = useRef<HTMLHeadingElement>(null);
+useEffect(() => {
+  if (submitStatus !== 'neutral') resultRef.current?.focus();
+}, [submitStatus]);
 
 const handleInputChange = (field: string, value: string | boolean) => {
     const newFormData = {
@@ -153,7 +202,15 @@ const handleSubmit = async (e: React.FormEvent) => {
     <div>
       
       <div className={styles.modalWrapper} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className={styles.modalContent}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
 
         <div className={styles.modalHeader}>
           <Headline tag='h3' text={title} className={styles.headline} />
@@ -171,7 +228,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         </div>
         {submitStatus === 'success' ? (
           <div className={styles.successMessage}>
-            <h3>Thank you!</h3>
+            <h3 ref={resultRef} tabIndex={-1}>Thank you!</h3>
             <p>Your subscription has been successfully submitted. You'll receive updates soon!</p>
             <ButtonComponent 
                onClick={() => {
@@ -185,7 +242,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           </div>
         ) : submitStatus === 'error' ? (
           <div className={styles.successMessage}>
-            <h3>Oops! Something went wrong</h3>
+            <h3 ref={resultRef} tabIndex={-1}>Oops! Something went wrong</h3>
             <p>
               Sorry, your request didn't go through. Please try again later, or feel free to sign up directly through{' '}
               <a 
@@ -216,6 +273,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <input
                 type="text"
                 id="firstName"
+                autoComplete="given-name"
                 placeholder=" "
                 value={formData.firstName}
                 onChange={(e) => handleInputChange('firstName', e.target.value)}
@@ -231,6 +289,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <input
                 type="text"
                 id="lastName"
+                autoComplete="family-name"
                 placeholder=" "
                 value={formData.lastName}
                 onChange={(e) => handleInputChange('lastName', e.target.value)}
@@ -249,6 +308,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <input
               type="email"
               id="email"
+              autoComplete="email"
               placeholder=" "
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
@@ -266,6 +326,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <input
               type="tel"
               id="tel"
+              autoComplete="tel"
               placeholder=" "
               value={formData.mobile}
               onChange={(e) => handleInputChange('mobile', e.target.value)}
@@ -283,6 +344,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <input
               type="text"
               id="street-address"
+              autoComplete="street-address"
               placeholder=" "
               value={formData.street}
               onChange={(e) => handleInputChange('street', e.target.value)}
@@ -300,6 +362,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <input
               type="text"
               id="city"
+              autoComplete="address-level2"
               placeholder=" "
               value={formData.city}
               onChange={(e) => handleInputChange('city', e.target.value)}
@@ -317,6 +380,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <input
               type="text"
               id="zip-code"
+              autoComplete="postal-code"
               placeholder=" "
               value={formData.zip}
               onChange={(e) => handleInputChange('zip', e.target.value)}

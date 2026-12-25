@@ -11,6 +11,9 @@ export const ZEFFY_IFRAME_ATTRS = {
   allowtransparency: 'true',
 } as unknown as IframeHTMLAttributes<HTMLIFrameElement>
 
+/** The main form's name for screen readers. */
+export const ZEFFY_FORM_TITLE = 'Donation form powered by Zeffy'
+
 export const ZEFFY_SCRIPT_SRC = 'https://www.zeffy.com/embed/v2/zeffy-embed.js'
 
 function formId(form?: ZeffyFormRef | null) {

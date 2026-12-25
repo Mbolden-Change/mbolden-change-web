@@ -12,6 +12,7 @@ import {
   isRenderableInternalOrExternalLink,
 } from '@/utils/internalOrExternalLink'
 import HeroVideo from '../ImpactHero/HeroVideo'
+import VideoTranscript from '../../video/VideoTranscript'
 import {getPilotImage} from '../TextMedia/pilotImage'
 import {getMuxPlaybackId} from '../TextMedia/videoSource'
 import styles from './VideoFeature.module.scss'
@@ -100,6 +101,7 @@ export default function VideoFeature({
             )}
           </div>
         )}
+        <VideoTranscript playbackId={playbackId} onTeal={!onCream} className={styles.transcript} />
       </div>
     </section>
   )

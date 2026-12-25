@@ -98,6 +98,12 @@ $breakpoint: 900px;
   min-width: 0;
 }
 
+// The video's text version: its own row, so opening it doesn't move the copy.
+.transcript {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
 // ——— Video cover (click to load) ———
 
 .cover {
