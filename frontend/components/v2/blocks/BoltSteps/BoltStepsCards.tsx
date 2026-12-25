@@ -1,6 +1,6 @@
 'use client'
 
-import {useId, type CSSProperties} from 'react'
+import {useId, useState, type CSSProperties} from 'react'
 import classNames from 'classnames'
 import type {BoltSteps as BoltStepsType} from '@/sanity/types'
 import {useScrollReveal} from '../../motion/useScrollReveal'
@@ -17,18 +17,20 @@ const DELAYS = [styles.d1, styles.d2, styles.d3]
 /**
  * How we work as three white cards on cream, each with its animated
  * silhouette and a skewed color bar (homepage mockup). The silhouettes play
- * once the section scrolls into view; with reduced motion they hold still.
+ * once the section scrolls into view, with a Pause button; with reduced motion
+ * they hold still.
  */
 export default function BoltStepsCards({eyebrow, title, intro, steps}: BoltStepsType) {
   const {ref, phase} = useScrollReveal<HTMLElement>()
   const headingId = useId()
+  const [paused, setPaused] = useState(false)
 
   if (!title || !steps?.length) return null
 
   return (
     <section
       ref={ref}
-      className={classNames(styles.wrapper, phase === 'armed' && styles.armed, phase === 'in' && styles.in)}
+      className={classNames(styles.wrapper, phase === 'armed' && styles.armed, phase === 'in' && styles.in, paused && styles.paused)}
       aria-labelledby={headingId}
     >
       <div className={styles.inner}>
@@ -53,6 +55,18 @@ export default function BoltStepsCards({eyebrow, title, intro, steps}: BoltSteps
             </div>
           ))}
         </div>
+        {/* Only when the drawings move: not with reduced motion, or before they play. */}
+        {phase === 'in' && (
+          <button
+            type="button"
+            className={styles.toggle}
+            onClick={() => setPaused((value) => !value)}
+            aria-label={paused ? 'Play the animation' : 'Pause the animation'}
+          >
+            <span className={paused ? styles.playIcon : styles.pauseIcon} aria-hidden="true" />
+            {paused ? 'Play' : 'Pause'}
+          </button>
+        )}
       </div>
     </section>
   )

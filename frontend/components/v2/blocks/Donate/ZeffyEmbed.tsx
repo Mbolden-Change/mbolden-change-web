@@ -1,8 +1,8 @@
 'use client'
 
-import {memo, useState} from 'react'
+import {memo, useEffect, useRef, useState} from 'react'
 import Script from 'next/script'
-import {ZEFFY_IFRAME_ATTRS, ZEFFY_SCRIPT_SRC, zeffyEmbedPath, zeffyEmbedSrc, type ZeffyFormRef} from './zeffy'
+import {ZEFFY_FORM_TITLE, ZEFFY_IFRAME_ATTRS, ZEFFY_SCRIPT_SRC, zeffyEmbedPath, zeffyEmbedSrc, type ZeffyFormRef} from './zeffy'
 import styles from './Donate.module.scss'
 
 // Zeffy's script fills in the embed when it runs. Next.js runs a script only
@@ -12,7 +12,24 @@ let scriptHasRun = false
 
 /** The embed placeholder, left alone by React once Zeffy's script fills it in. */
 const Placeholder = memo(function Placeholder({path}: {path: string}) {
-  return <div data-zeffy-embed data-form-url={path} suppressHydrationWarning />
+  const ref = useRef<HTMLDivElement>(null)
+
+  // Zeffy's script adds its iframe without a title, which leaves screen
+  // readers nothing to announce. Name it as soon as it appears.
+  useEffect(() => {
+    const holder = ref.current?.parentElement
+    if (!holder) return
+    const name = () =>
+      holder.querySelectorAll('iframe:not([title])').forEach((frame) => {
+        frame.setAttribute('title', ZEFFY_FORM_TITLE)
+      })
+    name()
+    const observer = new MutationObserver(name)
+    observer.observe(holder, {childList: true, subtree: true})
+    return () => observer.disconnect()
+  }, [])
+
+  return <div ref={ref} data-zeffy-embed data-form-url={path} suppressHydrationWarning />
 })
 
 type ZeffyEmbedProps = {
@@ -35,7 +52,7 @@ export default function ZeffyEmbed({form}: ZeffyEmbedProps) {
       <div data-zeffy-embed-fallback style={{display: useIframe ? 'block' : 'none'}}>
         <div className={styles.fallbackFrame}>
           <iframe
-            title="Donation form powered by Zeffy"
+            title={ZEFFY_FORM_TITLE}
             src={useIframe ? src : undefined}
             data-zeffy-embed-src={src}
             {...ZEFFY_IFRAME_ATTRS}

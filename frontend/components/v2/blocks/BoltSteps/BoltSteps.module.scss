@@ -194,6 +194,20 @@ $draw-ease: cubic-bezier(0.5, 0, 0.3, 1);
   height: 220px;
 }
 
+// At 320px (a 1280px window zoomed to 400%) the megaphone figure is wider than
+// the column and made the page scroll sideways: size it by the column's width
+// instead and keep its shape. Wider screens are unchanged.
+@media (max-width: 359px) {
+  .fig {
+    width: min(100%, calc(160px * var(--fig-ratio)));
+    height: auto;
+  }
+
+  .build {
+    width: min(100%, calc(220px * var(--fig-ratio)));
+  }
+}
+
 // ——— Desktop: the rising bolt across the stage ———
 
 @media (min-width: $desktop) {

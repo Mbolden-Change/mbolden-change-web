@@ -28,6 +28,12 @@
     color: var(--brand-black)
 }
 
+/* Takes focus only when the pop-up opens, so it needs no ring of its own. */
+.modalContent:focus,
+.successMessage h3:focus {
+  outline: none;
+}
+
 .modalHeader {
   display: flex;
   justify-content: space-between;

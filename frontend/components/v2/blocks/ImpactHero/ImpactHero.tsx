@@ -13,6 +13,7 @@ import { getPilotImage, getYouTubeId } from '../TextMedia/pilotImage';
 import type { VideoSource } from '../TextMedia/videoSource';
 import FunderLogo, { getFunder } from '../TextMedia/FunderLogo';
 import HeroVideo from './HeroVideo';
+import VideoTranscript from '../../video/VideoTranscript';
 import EmbeddedVideo from '../../video/EmbeddedVideo';
 import { videoLabel } from '@/lib/videoTracking';
 
@@ -163,6 +164,9 @@ const ImpactHero = (props: ImpactHeroType & { _key?: string }) => {
               supportedBy && <p className={styles.supporter}>{supportedBy}</p>
             )}
           </div>
+        )}
+        {derived.hasMedia && clickToPlay?.kind === 'mux' && (
+          <VideoTranscript playbackId={clickToPlay.playbackId} className={styles.transcript} />
         )}
       </div>
     </section>

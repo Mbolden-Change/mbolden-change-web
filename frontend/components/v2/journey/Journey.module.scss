@@ -432,6 +432,12 @@ $gutter-right: max(24px, calc(env(safe-area-inset-right, 0px) + 16px));
   opacity: 1;
 }
 
+// The stop buttons can take keyboard focus before the rail fades in (on the
+// opening title) and after it fades out: show the rail whenever one has focus.
+.rail:has(button:focus-visible) {
+  opacity: 1;
+}
+
 .bar {
   position: absolute;
   z-index: 80;
